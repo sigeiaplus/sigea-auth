@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGEA-AUTH — Acessar sistema</title><link rel="stylesheet" href="./style.css"></head>
+<body><main class="auth-shell"><section class="auth-card">
+<div class="brand"><img class="brand-mark" src="./logo.png" alt="SIGEA+" width="44" height="44"><span class="brand-name">SIGEA-AUTH</span></div>
+<h1 class="auth-title">Acessar sistema</h1>
+<form id="f" class="auth-form">
+<div class="field"><label for="id">CPF ou e-mail</label><input id="id" required autocomplete="username"></div>
+<div class="field"><label for="pw">Senha</label><input id="pw" type="password" required autocomplete="current-password"></div>
+<ul id="regras"><li data-r="len">Mínimo de 8 caracteres</li><li data-r="up">1 letra maiúscula</li>
+<li data-r="low">1 letra minúscula</li><li data-r="num">1 número</li><li data-r="sym">1 símbolo (# - @ ! &amp; *)</li></ul>
+<button type="submit">Entrar</button><p id="msg" role="alert"></p>
+<a href="#" id="forgot">Esqueci minha senha</a> · <a href="./login.html">Ativar conta / Magic Link</a>
+</form><div id="selecao"></div><button id="logout" type="button">Sair</button>
+</section></main><script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU");
+const msg=document.getElementById('msg'),pw=document.getElementById('pw');
+const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/[0-9]/.test(v),sym:v=>/[#\-@!&*]/.test(v)};
+pw.oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.style.color=regras[li.dataset.r](pw.value)?'green':'');
+async function selecao(user){
+ const {data}=await supabase.from('perfis_usuarios').select('*').eq('auth_uid',user.id).eq('ativo',true);
+ const box=document.getElementById('selecao');
+ if(!data||!data.length){box.textContent='Nenhum vínculo ativo. Procure a secretaria.';return;}
+ const redes=[...new Set(data.map(p=>p.rede_id).filter(Boolean))];
+ const sistemas={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
+ const ops=[...new Set(data.map(p=>sistemas[p.papel]).filter(Boolean))];
+ box.innerHTML=(redes.length>1?'<h2>Selecione a rede que deseja acessar</h2>'+redes.map(r=>`<button>${r}</button>`).join(''):'')
+  +(ops.length>1?'<h2>Qual sistema deseja acessar?</h2>'+ops.map(s=>`<button>${s}</button>`).join(''):'<p>Acesso: '+ops.join(', ')+'</p>');
+}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();
+ const id=document.getElementById('id').value.trim();
+ if(!id.includes('@')){msg.textContent='Login por CPF depende da resolução segura no servidor; use seu e-mail ou ative a conta.';return;}
+ const {data,error}=await supabase.auth.signInWithPassword({email:id,password:pw.value});
+ if(error){msg.textContent=error.message;return;} selecao(data.user);};
+document.getElementById('forgot').onclick=async e=>{e.preventDefault();
+ const id=document.getElementById('id').value.trim();
+ if(!id.includes('@')){msg.textContent='Informe seu e-mail.';return;}
+ const {error}=await supabase.auth.resetPasswordForEmail(id);
+ msg.textContent=error?error.message:'E-mail de recuperação enviado.';};
+document.getElementById('logout').onclick=async()=>{await supabase.auth.signOut();msg.textContent='Sessão encerrada.';};
+</script></body></html>
