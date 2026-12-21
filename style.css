@@ -587,3 +587,26 @@ body {
     animation-duration: 1200ms;
   }
 }
+
+/* Institucional/governamental + mobile sem sombra azul */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input{-webkit-tap-highlight-color:transparent}
+button{box-shadow:none!important}
+button:focus,button:active,a:focus,a:active{box-shadow:none!important}
+:focus-visible{outline:2px solid #5b6577;outline-offset:2px}
+.field input:focus{box-shadow:none;border-color:var(--color-primary)}
+.loading-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(243,246,251,.92)}
+.loading-overlay[hidden]{display:none!important}
+.loading-box{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--color-primary);font-weight:600}
+.loading-spinner{width:42px;height:42px;border:4px solid #d7e0ec;border-top-color:var(--color-primary);border-radius:50%;animation:spin 800ms linear infinite}
+.password-rules{margin:0;padding-left:20px;color:var(--color-text-muted);font-size:13px;line-height:1.7}
+.password-rules .ok{color:#1e6b3e;font-weight:600}
+.forgot-notice{font-size:1.35rem;line-height:1.35;font-weight:700;text-align:center;color:var(--color-text);margin:8px 0}
+.portal-greeting{text-align:left;font-size:24px}
+.portal-list{display:flex;flex-direction:column;gap:12px;margin:8px 0 18px}
+.selection-title{font-size:16px;margin:0 0 4px;color:var(--color-text)}
+.portal-option{width:100%;text-align:left;background:#fff;border:1.5px solid var(--color-border-strong);border-left:5px solid var(--color-primary);border-radius:8px;padding:16px;cursor:pointer;font-family:inherit;color:var(--color-text);display:flex;flex-direction:column;gap:4px}
+.portal-option strong{font-size:17px;letter-spacing:.02em}
+.portal-option span{font-size:13px;color:var(--color-text-muted)}
+.portal-option:hover,.portal-option:active{background:#f3f6fb;border-color:var(--color-primary)}
+@media(max-width:420px){.auth-card{box-shadow:none}.portal-option{padding:15px}}
