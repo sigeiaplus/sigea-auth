@@ -21,12 +21,14 @@ pw.oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.style.colo
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
 const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app'};
 async function selecao(user){
- const {data,error}=await supabase.from('perfis_usuarios').select('papel,escola_id').eq('auth_uid',user.id).eq('ativo',true);
+ const {data:vinculos,error}=await supabase.functions.invoke('meus-vinculos');
  const box=document.getElementById('selecao');
- if(error||!data?.length){box.textContent='Nenhum vínculo ativo. Procure a secretaria.';return;}
+ if(error){box.textContent='Não foi possível verificar seu acesso. Tente novamente.';return;}
+ const data=vinculos?.perfis||[];
+ if(!data.length){box.textContent='Nenhum vínculo ativo. Procure a secretaria.';return;}
  const escolaIds=[...new Set(data.map(p=>p.escola_id).filter(Boolean))];
  let nomes={};
- if(escolaIds.length){const {data:es}=await supabase.from('escolas').select('id,nome').in('id',escolaIds);(es||[]).forEach(e=>nomes[e.id]=e.nome);}
+ (vinculos.escolas||[]).forEach(e=>nomes[e.id]=e.nome);
  function sistema(perfis,escolaId){
   const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];
   const entrar=s=>{const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);box.innerHTML='<p>Redirecionando para <strong>'+s+'</strong>…</p>';location.href=u.toString();};
