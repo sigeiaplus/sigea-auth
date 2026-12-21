@@ -46,7 +46,8 @@ const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),nu
 $('pw').oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.classList.toggle('ok',regras[li.dataset.r]($('pw').value)));
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
 const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
-const DESC={'SIREDE+':'Secretaria e administração escolar','SIDED':'Diário e atividades do professor','SIALUNO':'Portal do aluno e responsável','SIGEIA Avaliações':'Avaliações vinculadas ao SIDED'};
+const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
+const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidedplus.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 async function selecao(){
  loading(true);
@@ -64,7 +65,7 @@ async function selecao(){
   const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];if(ops.includes('SIDED'))ops.push('SIGEIA Avaliações');
   const entrar=s=>{loading(true);const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);location.href=u.toString();};
   if(ops.length===1){entrar(ops[0]);return;}
-  box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><strong>${s}</strong><span>${DESC[s]||''}</span></button>`).join('');
+  box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><img class="portal-logo" src="${LOGOS[s]}" alt="Logo ${s}" loading="lazy" onerror="this.outerHTML='<span class=\'portal-logo portal-logo-fallback\' aria-hidden=\'true\'>${s.charAt(0)}</span>'"><span class="portal-text"><strong>${s}</strong><span>${DESC[s]||''}</span></span></button>`).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>entrar(b.dataset.s));
  }
  if(escolaIds.length>1){
