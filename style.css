@@ -275,7 +275,19 @@ body {
 
 .toggle-password:hover {
   color: var(--color-primary);
-  background: var(--color-bg);
+  background: transparent;
+}
+
+/* Sem destaque/sombra azul ao tocar no olho (mobile) */
+.toggle-password {
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: none;
+}
+.toggle-password:focus,
+.toggle-password:active {
+  background: transparent;
+  box-shadow: none;
+  outline: none;
 }
 
 .toggle-password svg {
