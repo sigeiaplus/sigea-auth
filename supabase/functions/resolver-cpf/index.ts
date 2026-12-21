@@ -1,21 +1,33 @@
 // Edge Function CPF -> e-mail (servidor; service_role só aqui).
-// Recebe {cpf, senha}; localiza users.cpf, confere senha_hash bcrypt no
-// banco via RPC verificar_senha_legado, e só então devolve o e-mail da
-// própria conta para signInWithPassword. Nunca lista nem expõe terceiros.
+// Recebe {cpf, senha}; localiza users.cpf e só devolve o e-mail da
+// própria conta após conferir a senha: primeiro a senha atual do
+// Supabase Auth, depois a legada (transição). Nunca expõe terceiros.
 import { createClient } from "jsr:@supabase/supabase-js@2";
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: cors });
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const { cpf, senha } = await req.json().catch(() => ({}));
   const digits = String(cpf ?? "").replace(/\D/g, "");
   if (digits.length !== 11 || !senha)
-    return Response.json({ erro: "credenciais inválidas" }, { status: 401 });
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    return json({ erro: "credenciais inválidas" }, 401);
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: rows } = await admin.from("users")
     .select("id,email").eq("cpf", digits).limit(2);
   if (!rows || rows.length !== 1 || !rows[0].email)
-    return Response.json({ erro: "credenciais inválidas" }, { status: 401 });
+    return json({ erro: "credenciais inválidas" }, 401);
+  const email = rows[0].email;
+  const anon = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!);
+  const { error: authErr } = await anon.auth.signInWithPassword({ email, password: senha });
+  if (!authErr) return json({ email });
   const { data: ok } = await admin.rpc("verificar_senha_legado",
     { p_usuario_id: rows[0].id, p_senha: senha });
-  if (!ok) return Response.json({ erro: "credenciais inválidas" }, { status: 401 });
-  return Response.json({ email: rows[0].email });
+  if (!ok) return json({ erro: "credenciais inválidas" }, 401);
+  return json({ email });
 });
