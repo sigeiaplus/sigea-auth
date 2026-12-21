@@ -24,7 +24,7 @@
       <form id="login-form" class="auth-form" novalidate>
 
         <div class="field">
-          <label for="login-identifier">CPF ou e-mail</label>
+          <label for="login-identifier">CPF</label>
           <div class="input-with-icon">
             <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <rect x="2.5" y="5" width="19" height="14" rx="2.2"/>
@@ -34,7 +34,7 @@
               id="login-identifier"
               name="identifier"
               type="text"
-              inputmode="email"
+              inputmode="numeric"
               autocomplete="username"
               autocapitalize="none"
               spellcheck="false"
@@ -121,7 +121,7 @@
       <div id="forgot-view-form" class="modal-view">
         <h2 id="forgot-title" class="modal-title">Recuperar senha</h2>
         <p id="forgot-desc" class="modal-subtitle">
-          Informe seu e-mail para receber as instruções de recuperação da sua senha.
+          Entre em contato com a secretaria escolar para redefinir a sua senha
         </p>
 
         <form id="forgot-form" class="auth-form" novalidate>
@@ -136,7 +136,7 @@
                 id="forgot-identifier"
                 name="email"
                 type="email"
-                inputmode="email"
+                inputmode="numeric"
                 autocomplete="email"
                 autocapitalize="none"
                 spellcheck="false"
