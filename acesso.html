@@ -45,8 +45,8 @@ $('toggle').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'pass
 const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/[0-9]/.test(v),sym:v=>/[#\-@!&*]/.test(v)};
 $('pw').oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.classList.toggle('ok',regras[li.dataset.r]($('pw').value)));
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
-const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app'};
-const DESC={'SIREDE+':'Secretaria e administração escolar','SIDED':'Diário e atividades do professor','SIALUNO':'Portal do aluno e responsável'};
+const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
+const DESC={'SIREDE+':'Secretaria e administração escolar','SIDED':'Diário e atividades do professor','SIALUNO':'Portal do aluno e responsável','SIGEIA Avaliações':'Avaliações vinculadas ao SIDED'};
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 async function selecao(){
  loading(true);
@@ -61,7 +61,7 @@ async function selecao(){
  const escolaIds=[...new Set(data.map(p=>p.escola_id).filter(Boolean))];
  const nomes={};(vinculos.escolas||[]).forEach(e=>nomes[e.id]=e.nome);
  function portais(perfis,escolaId){
-  const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];
+  const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];if(ops.includes('SIDED'))ops.push('SIGEIA Avaliações');
   const entrar=s=>{loading(true);const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);location.href=u.toString();};
   if(ops.length===1){entrar(ops[0]);return;}
   box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><strong>${s}</strong><span>${DESC[s]||''}</span></button>`).join('');
