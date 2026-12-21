@@ -654,3 +654,4 @@ body,.auth-shell,.loading-overlay{background-color:#f3f6fb}
 .btn-primary{box-shadow:none}
 .field input:focus,.field input[aria-invalid="true"]:focus{box-shadow:none}
 @media(prefers-reduced-motion:reduce){.auth-step{animation:none}.auth-steps li,.auth-steps li span{transition:none}}
+.sent-banner{background:#eef4ff;border:1px solid #c7d7f5;color:#173a75;border-radius:12px;padding:12px 14px;font-weight:700;text-align:center;margin:0 0 14px}
