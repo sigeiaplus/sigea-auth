@@ -10,14 +10,16 @@ Deno.serve(async(req)=>{
   const token=(req.headers.get("Authorization")??"").replace("Bearer ","");
   const {data:{user},error}=await admin.auth.getUser(token);
   if(error||!user)return json({erro:"sessão inválida"},401);
-  if(body.sistema!=="SIDED")return json({erro:"sistema inválido"},400);
-  let q=admin.from("perfis_usuarios").select("papel,escola_id").eq("auth_uid",user.id).eq("ativo",true).in("papel",["professor","professor_individual","admin"]);
+  const PAPEIS:Record<string,string[]>={"SIDED":["professor","professor_individual","admin"],"SIREDE+":["admin","secretaria","diretor"],"SIGEIA Avaliações":["professor","professor_individual","admin"]};
+  const papeis=PAPEIS[String(body.sistema)];
+  if(!papeis)return json({erro:"sistema inválido"},400);
+  let q=admin.from("perfis_usuarios").select("papel,escola_id").eq("auth_uid",user.id).eq("ativo",true).in("papel",papeis);
   if(body.escola_id)q=q.eq("escola_id",body.escola_id);
   const {data:perfis,error:pErr}=await q;
   if(pErr||!perfis?.length)return json({erro:"vínculo não encontrado"},403);
   const bytes=crypto.getRandomValues(new Uint8Array(32));
   const codigo=btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
-  const {error:iErr}=await admin.from("handoffs_sessao").insert({codigo_hash:await hash(codigo),auth_uid:user.id,escola_id:body.escola_id||perfis[0].escola_id,sistema:"SIDED",expira_em:new Date(Date.now()+120000).toISOString()});
+  const {error:iErr}=await admin.from("handoffs_sessao").insert({codigo_hash:await hash(codigo),auth_uid:user.id,escola_id:body.escola_id||perfis[0].escola_id,sistema:String(body.sistema),expira_em:new Date(Date.now()+120000).toISOString()});
   if(iErr)return json({erro:"não foi possível criar acesso"},500);
   return json({codigo});
  }
@@ -25,7 +27,7 @@ Deno.serve(async(req)=>{
   const agora=new Date().toISOString();
   const {data:h,error}=await admin.from("handoffs_sessao").update({usado_em:agora}).eq("codigo_hash",await hash(String(body.codigo))).is("usado_em",null).gt("expira_em",agora).select("*").maybeSingle();
   if(error||!h)return json({erro:"acesso expirado ou já utilizado"},401);
-  const {data:perfil}=await admin.from("perfis_usuarios").select("*").eq("auth_uid",h.auth_uid).eq("ativo",true).in("papel",["professor","professor_individual","admin"]).eq("escola_id",h.escola_id).maybeSingle();
+  const {data:perfil}=await admin.from("perfis_usuarios").select("*").eq("auth_uid",h.auth_uid).eq("ativo",true).in("papel",({"SIDED":["professor","professor_individual","admin"],"SIREDE+":["admin","secretaria","diretor"],"SIGEIA Avaliações":["professor","professor_individual","admin"]} as Record<string,string[]>)[h.sistema]||[]).eq("escola_id",h.escola_id).maybeSingle();
   if(!perfil)return json({erro:"vínculo não encontrado"},403);
   let usuario=null;
   if(perfil.usuario_legado_id){
@@ -40,6 +42,7 @@ Deno.serve(async(req)=>{
   }
   if(!usuario?.login)return json({erro:"usuário legado não encontrado"},403);
   usuario.escola_id=h.escola_id||usuario.escola_id;
+  usuario.role=perfil.papel;usuario.escolaId=usuario.escola_id;usuario.sistema=h.sistema;
   let tokenHash=null;
   const email=usuario.email||(await admin.auth.admin.getUserById(h.auth_uid)).data.user?.email;
   if(email){
