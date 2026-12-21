@@ -30,9 +30,6 @@ $('login-form')?.addEventListener('submit',async e=>{
 
 $('forgot-password-link')?.addEventListener('click',e=>{e.preventDefault();$('forgot-modal').hidden=false;});
 $('forgot-close')?.addEventListener('click',()=>$('forgot-modal').hidden=true);
-$('forgot-form')?.addEventListener('submit',e=>{
-  e.preventDefault();
-  status($('forgot-status'),'Entre em contato com a secretaria escolar para redefinir a sua senha');
-});
+$('forgot-back-to-login')?.addEventListener('click',()=>$('forgot-modal').hidden=true);
 supabase.auth.onAuthStateChange((_e,s)=>{ if(s) console.info('SIGEA-AUTH sessão ativa'); });
 export { supabase };
