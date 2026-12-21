@@ -6,6 +6,9 @@ const supabase = createClient(
 );
 const $ = id => document.getElementById(id);
 const cpfDigitos = v => v.replace(/\D/g,'');
+const maskCPF=v=>{const d=cpfDigitos(v).slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');};
+$('login-identifier')?.addEventListener('input',e=>e.target.value=maskCPF(e.target.value));
+const setLoading=v=>{const o=$('loading');if(o)o.hidden=!v;const s=document.querySelector('.btn-spinner');if(s)s.hidden=!v;};
 function status(el,msg){ if(el){el.textContent=msg; el.hidden=!msg;} }
 
 $('toggle-password')?.addEventListener('click',()=>{
@@ -16,15 +19,15 @@ $('login-form')?.addEventListener('submit',async e=>{
   const cpf=cpfDigitos($('login-identifier').value), pw=$('login-password').value;
   const st=$('form-status'), btn=$('submit-button');
   if(cpf.length!==11){status(st,'Informe um CPF válido.');return;}
-  btn.disabled=true;
+  btn.disabled=true; setLoading(true);
   const {data:res,error:errRes}=await supabase.functions.invoke('resolver-cpf',{body:{cpf,senha:pw}});
-  if(errRes||!res?.email){btn.disabled=false;status(st,'CPF ou senha incorretos.');return;}
+  if(errRes||!res?.email){btn.disabled=false;setLoading(false);status(st,'CPF ou senha incorretos.');return;}
   const {data,error}=await supabase.auth.signInWithPassword({email:res.email,password:pw});
   btn.disabled=false;
-  if(error){status(st,'CPF ou senha incorretos.');return;}
+  if(error){setLoading(false);status(st,'CPF ou senha incorretos.');return;}
   const {data:vinculos,error:errVinculos}=await supabase.functions.invoke('meus-vinculos');
-  if(errVinculos){status(st,'Não foi possível verificar seu acesso. Tente novamente.');return;}
-  if(!vinculos?.perfis?.length){status(st,'Conta sem vínculo ativo. Procure a secretaria para ativar seu acesso.');return;}
+  if(errVinculos){setLoading(false);status(st,'Não foi possível verificar seu acesso. Tente novamente.');return;}
+  if(!vinculos?.perfis?.length){setLoading(false);status(st,'Conta sem vínculo ativo. Procure a secretaria para ativar seu acesso.');return;}
   location.href='./acesso.html';
 });
 
