@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <div id="loading" class="loading-overlay" role="status" aria-live="polite" hidden><div class="loading-box"><span class="loading-spinner"></span><p>Carregando…</p></div></div>
 
   <main class="auth-shell">
     <section class="auth-card" aria-labelledby="auth-title">
@@ -38,7 +39,7 @@
               autocomplete="username"
               autocapitalize="none"
               spellcheck="false"
-              required
+              required maxlength="14" placeholder="000.000.000-00"
               aria-describedby="identifier-error"
             />
           </div>
