@@ -28,6 +28,6 @@ document.getElementById('otp').onsubmit=async e=>{e.preventDefault();
  const token=document.getElementById('code').value.trim();
  const {error}=await supabase.auth.verifyOtp({email,token,type:'email'});
  msg.textContent=error?error.message:'Sessão iniciada.';};
-document.getElementById('logout').onclick=async()=>{await supabase.auth.signOut();msg.textContent='Sessão encerrada.';};
+document.getElementById('logout').onclick=async()=>{await supabase.auth.signOut();location.replace('./index.html');};
 supabase.auth.onAuthStateChange((_e,s)=>{if(s)msg.textContent='Sessão ativa: '+s.user.email;});
 </script></body></html>
