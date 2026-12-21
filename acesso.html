@@ -10,7 +10,7 @@
 <div class="brand"><img class="brand-mark" src="./logo.png" alt="SIGEIA+" width="44" height="44"><span class="brand-name">SIGEIA</span></div>
 <div id="login-view">
 <h1 id="titulo" class="auth-title">Acessar sistema</h1>
-<p class="auth-subtitle" id="auth-subtitle">Informe seu CPF para continuar.</p><ol class="auth-steps" aria-label="Etapas do acesso"><li id="step-dot-1" class="active"><span>1</span>Identificação</li><li id="step-dot-2"><span>2</span>Senha</li></ol>
+<p id="sent-banner" class="sent-banner" hidden></p><p class="auth-subtitle" id="auth-subtitle">Informe seu CPF para continuar.</p><ol class="auth-steps" aria-label="Etapas do acesso"><li id="step-dot-1" class="active"><span>1</span>Identificação</li><li id="step-dot-2"><span>2</span>Senha</li></ol>
 <form id="f" class="auth-form" novalidate><p id="msg" class="form-status" role="alert" hidden></p>
 <div id="login-step-1" class="auth-step"><div class="field"><label for="id">CPF</label><div class="input-with-icon">
 <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg>
@@ -47,11 +47,12 @@ $('pw').oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.class
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
 const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
+const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentSistema=SENT[new URLSearchParams(location.search).get('sent')]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${sentSistema}`;b.hidden=false;document.title=`SIGEIA — Acessar o ${sentSistema}`;}
 const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidedplus.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 
 let etapa=1;function mostrarEtapa(n){etapa=n;$('login-step-1').hidden=n!==1;$('login-step-2').hidden=n!==2;$('step-dot-1').classList.toggle('active',n===1);$('step-dot-1').classList.toggle('done',n===2);$('step-dot-2').classList.toggle('active',n===2);$('auth-subtitle').textContent=n===1?'Informe seu CPF para continuar.':'Agora informe sua senha.';setTimeout(()=>$(n===1?'id':'pw').focus(),60);}
-function avancar(){const cpf=$('id').value.replace(/\D/g,'');if(cpf.length!==11){showMsg('Informe um CPF válido.');$('id').focus();return;}showMsg('');$('identity-cpf').textContent=maskCPF(cpf);mostrarEtapa(2);}
+async function avancar(){const cpf=$('id').value.replace(/\D/g,'');if(cpf.length!==11){showMsg('Informe um CPF válido.');$('id').focus();return;}showMsg('');loading(true);const {error}=await supabase.functions.invoke('resolver-cpf',{body:{acao:'verificar',cpf}});loading(false);if(error){showMsg('CPF não encontrado. Confira o número ou procure a secretaria.');$('id').focus();return;}$('identity-cpf').textContent=maskCPF(cpf);mostrarEtapa(2);}
 $('next').onclick=avancar;$('back').onclick=()=>{showMsg('');mostrarEtapa(1);};$('id').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();avancar();}});
 async function selecao(){
  loading(true);
@@ -70,6 +71,8 @@ async function selecao(){
   const entrar=async s=>{loading(true);const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);
    if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:s,escola_id:escolaId}});if(error||!data?.codigo){loading(false);pm.textContent=`Não foi possível abrir o ${s}. Tente novamente.`;pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
    location.href=u.toString();};
+  if(sentSistema&&ops.includes(sentSistema)){entrar(sentSistema);return;}
+  if(sentSistema){pm.textContent=`Seu acesso não inclui o ${sentSistema}. Selecione um portal disponível.`;pm.hidden=false;}
   if(ops.length===1){entrar(ops[0]);return;}
   box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><img class="portal-logo" src="${LOGOS[s]}" alt="Logo ${s}" loading="lazy" onerror="this.outerHTML='<span class=\'portal-logo portal-logo-fallback\' aria-hidden=\'true\'>${s.charAt(0)}</span>'"><span class="portal-text"><strong>${s}</strong><span>${DESC[s]||''}</span></span></button>`).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>entrar(b.dataset.s));
