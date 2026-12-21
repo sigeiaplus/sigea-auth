@@ -20,10 +20,11 @@
       </div>
 
       <h1 id="auth-title" class="auth-title">Entrar no SIGEIA</h1>
-      <p class="auth-subtitle">Acesse com a sua conta institucional única.</p>
+      <p class="auth-subtitle" id="auth-subtitle">Informe seu CPF para continuar.</p>
+      <ol class="auth-steps" aria-label="Etapas do acesso"><li id="step-dot-1" class="active"><span>1</span>Identificação</li><li id="step-dot-2"><span>2</span>Senha</li></ol>
 
       <form id="login-form" class="auth-form" novalidate>
-
+       <div id="login-step-1" class="auth-step">
         <div class="field">
           <label for="login-identifier">CPF</label>
           <div class="input-with-icon">
@@ -45,7 +46,11 @@
           </div>
           <p id="identifier-error" class="field-error" role="alert" hidden></p>
         </div>
-
+        <button type="button" id="next-button" class="btn-primary"><span class="btn-label">PRÓXIMO</span><span aria-hidden="true">→</span></button>
+        <p class="auth-hint">Use o CPF vinculado à sua conta institucional.</p>
+       </div>
+       <div id="login-step-2" class="auth-step" hidden>
+        <div class="identity-chip"><span class="identity-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg></span><span class="identity-text"><small>CPF informado</small><strong id="identity-cpf"></strong></span><button type="button" id="back-button" class="identity-change">Alterar</button></div>
         <div class="field">
           <label for="login-password">Senha</label>
           <div class="input-with-icon password-wrap">
@@ -95,7 +100,7 @@
             Esqueci minha senha
           </button>
         </div>
-
+       </div>
       </form>
 
     </section>
