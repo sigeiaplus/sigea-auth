@@ -21,7 +21,7 @@ $('login-form')?.addEventListener('submit',async e=>{
   if(cpf.length!==11){status(st,'Informe um CPF válido.');return;}
   btn.disabled=true; setLoading(true);
   const {data:res,error:errRes}=await supabase.functions.invoke('resolver-cpf',{body:{cpf,senha:pw}});
-  if(errRes||!res?.email){btn.disabled=false;setLoading(false);status(st,'CPF ou senha incorretos.');return;}
+  if(errRes||!res?.email){btn.disabled=false;setLoading(false);let msg='CPF ou senha incorretos.';try{const b=await errRes?.context?.json();if(b?.retry_after_seconds)msg=`Muitas tentativas. Aguarde ${b.retry_after_seconds} segundos e tente novamente.`;}catch{}status(st,msg);return;}
   const {data,error}=await supabase.auth.signInWithPassword({email:res.email,password:pw});
   btn.disabled=false;
   if(error){setLoading(false);status(st,'CPF ou senha incorretos.');return;}
