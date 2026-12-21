@@ -1,54 +1,88 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIGEIA-AUTH — Acessar sistema</title><link rel="stylesheet" href="./style.css"></head>
-<body><main class="auth-shell"><section class="auth-card">
-<div class="brand"><img class="brand-mark" src="./logo.png" alt="SIGEIA+" width="44" height="44"><span class="brand-name">SIGEIA-AUTH</span></div>
-<h1 class="auth-title">Acessar sistema</h1>
-<form id="f" class="auth-form">
-<div class="field"><label for="id">CPF</label><input id="id" required autocomplete="username" inputmode="numeric" placeholder="000.000.000-00"></div>
-<div class="field"><label for="pw">Senha</label><input id="pw" type="password" required autocomplete="current-password"></div>
-<ul id="regras"><li data-r="len">Mínimo de 8 caracteres</li><li data-r="up">1 letra maiúscula</li>
-<li data-r="low">1 letra minúscula</li><li data-r="num">1 número</li><li data-r="sym">1 símbolo (# - @ ! &amp; *)</li></ul>
-<button type="submit">Entrar</button><p id="msg" role="alert"></p>
-<a href="#" id="forgot">Esqueci minha senha</a>
-</form><div id="selecao"></div><button id="logout" type="button">Sair</button>
-</section></main><script type="module">
+<title>SIGEIA — Selecione o portal de acesso</title>
+<link rel="icon" type="image/png" href="./favicon.png">
+<link rel="stylesheet" href="./style.css"></head>
+<body>
+<div id="loading" class="loading-overlay" role="status" aria-live="polite"><div class="loading-box"><span class="loading-spinner"></span><p>Carregando…</p></div></div>
+<main class="auth-shell"><section class="auth-card" aria-labelledby="titulo">
+<div class="brand"><img class="brand-mark" src="./logo.png" alt="SIGEIA+" width="44" height="44"><span class="brand-name">SIGEIA</span></div>
+<div id="login-view">
+<h1 id="titulo" class="auth-title">Acessar sistema</h1>
+<p class="auth-subtitle">Acesse com a sua conta institucional única.</p>
+<form id="f" class="auth-form" novalidate>
+<div class="field"><label for="id">CPF</label><div class="input-with-icon">
+<svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg>
+<input id="id" required autocomplete="username" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div></div>
+<div class="field"><label for="pw">Senha</label><div class="input-with-icon password-wrap">
+<svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 3l3 3M13 6l2.5 2.5"/></svg>
+<input id="pw" type="password" required autocomplete="current-password">
+<button type="button" id="toggle" class="toggle-password" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div></div>
+<ul id="regras" class="password-rules"><li data-r="len">Mínimo de 8 caracteres</li><li data-r="up">1 letra maiúscula</li><li data-r="low">1 letra minúscula</li><li data-r="num">1 número</li><li data-r="sym">1 símbolo (# - @ ! &amp; *)</li></ul>
+<p id="msg" class="form-status" role="alert" hidden></p>
+<button id="submit" class="btn-primary" type="submit"><span>ENTRAR</span><span id="spinner" class="btn-spinner" hidden></span></button>
+<div class="form-links"><button type="button" id="forgot" class="link-button">Esqueci minha senha</button></div>
+<p id="forgot-msg" class="forgot-notice" hidden>Entre em contato com a secretaria escolar para redefinir a sua senha</p>
+</form></div>
+<div id="portal-view" hidden>
+<h1 id="ola" class="auth-title portal-greeting">Olá</h1>
+<p class="auth-subtitle">Selecione o portal de acesso</p>
+<div id="selecao" class="portal-list"></div>
+<p id="portal-msg" class="form-status" role="alert" hidden></p>
+<div class="form-links"><button id="logout" type="button" class="link-button">Sair</button></div>
+</div>
+</section><p class="auth-footer">SIGEIA · Sistema Integrado de Gestão Educacional e Administrativa</p></main>
+<script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU");
-const msg=document.getElementById('msg'),pw=document.getElementById('pw');
+const $=id=>document.getElementById(id);
+const loading=v=>{$('loading').hidden=!v;};
+const maskCPF=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');};
+$('id').addEventListener('input',e=>e.target.value=maskCPF(e.target.value));
+$('toggle').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'password';};
 const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/[0-9]/.test(v),sym:v=>/[#\-@!&*]/.test(v)};
-pw.oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.style.color=regras[li.dataset.r](pw.value)?'green':'');
+$('pw').oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.classList.toggle('ok',regras[li.dataset.r]($('pw').value)));
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
 const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app'};
-async function selecao(user){
+const DESC={'SIREDE+':'Secretaria e administração escolar','SIDED':'Diário e atividades do professor','SIALUNO':'Portal do aluno e responsável'};
+function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
+async function selecao(){
+ loading(true);
  const {data:vinculos,error}=await supabase.functions.invoke('meus-vinculos');
- const box=document.getElementById('selecao');
- if(error){box.textContent='Não foi possível verificar seu acesso. Tente novamente.';return;}
+ loading(false);
+ $('login-view').hidden=true;$('portal-view').hidden=false;
+ const box=$('selecao'),pm=$('portal-msg');
+ if(error){pm.textContent='Não foi possível verificar seu acesso. Tente novamente.';pm.hidden=false;return;}
+ $('ola').textContent=vinculos?.nome?`Olá, ${vinculos.nome}`:'Olá';
  const data=vinculos?.perfis||[];
- if(!data.length){box.textContent='Nenhum vínculo ativo. Procure a secretaria.';return;}
+ if(!data.length){pm.textContent='Nenhum vínculo ativo. Procure a secretaria.';pm.hidden=false;return;}
  const escolaIds=[...new Set(data.map(p=>p.escola_id).filter(Boolean))];
- let nomes={};
- (vinculos.escolas||[]).forEach(e=>nomes[e.id]=e.nome);
- function sistema(perfis,escolaId){
+ const nomes={};(vinculos.escolas||[]).forEach(e=>nomes[e.id]=e.nome);
+ function portais(perfis,escolaId){
   const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];
-  const entrar=s=>{const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);box.innerHTML='<p>Redirecionando para <strong>'+s+'</strong>…</p>';location.href=u.toString();};
+  const entrar=s=>{loading(true);const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);location.href=u.toString();};
   if(ops.length===1){entrar(ops[0]);return;}
-  box.innerHTML='<h2>Qual sistema deseja acessar?</h2>'+ops.map(s=>`<button type="button" data-s="${s}">${s}</button>`).join('');
+  box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><strong>${s}</strong><span>${DESC[s]||''}</span></button>`).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>entrar(b.dataset.s));
  }
  if(escolaIds.length>1){
-  box.innerHTML='<h2>Selecione a escola</h2>'+escolaIds.map(id=>`<button type="button" data-e="${id}">${nomes[id]||id}</button>`).join('');
-  box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>sistema(data.filter(p=>p.escola_id===b.dataset.e),b.dataset.e));
- } else sistema(data,escolaIds[0]||null);
+  box.innerHTML='<h2 class="selection-title">Selecione a escola</h2>'+escolaIds.map(id=>`<button type="button" class="portal-option" data-e="${id}"><strong>${nomes[id]||'Escola'}</strong></button>`).join('');
+  box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>portais(data.filter(p=>p.escola_id===b.dataset.e),b.dataset.e));
+ } else portais(data,escolaIds[0]||null);
 }
-document.getElementById('f').onsubmit=async e=>{e.preventDefault();
- const cpf=document.getElementById('id').value.replace(/\D/g,'');
- if(cpf.length!==11){msg.textContent='Informe um CPF válido.';return;}
- const {data:res,error:errRes}=await supabase.functions.invoke('resolver-cpf',{body:{cpf,senha:pw.value}});
- if(errRes||!res?.email){msg.textContent='CPF ou senha incorretos.';return;}
- const {data,error}=await supabase.auth.signInWithPassword({email:res.email,password:pw.value});
- if(error){msg.textContent='CPF ou senha incorretos.';return;} selecao(data.user);};
-document.getElementById('forgot').onclick=e=>{e.preventDefault();
- msg.textContent='Entre em contato com a secretaria escolar para redefinir a sua senha';};
-document.getElementById('logout').onclick=async()=>{await supabase.auth.signOut();msg.textContent='Sessão encerrada.';};
+$('f').onsubmit=async e=>{e.preventDefault();showMsg('');
+ const cpf=$('id').value.replace(/\D/g,'');
+ if(cpf.length!==11){showMsg('Informe um CPF válido.');return;}
+ $('submit').disabled=true;$('spinner').hidden=false;loading(true);
+ const {data:res,error:errRes}=await supabase.functions.invoke('resolver-cpf',{body:{cpf,senha:$('pw').value}});
+ if(errRes||!res?.email){loading(false);$('submit').disabled=false;$('spinner').hidden=true;showMsg('CPF ou senha incorretos.');return;}
+ const {error}=await supabase.auth.signInWithPassword({email:res.email,password:$('pw').value});
+ $('submit').disabled=false;$('spinner').hidden=true;
+ if(error){loading(false);showMsg('CPF ou senha incorretos.');return;}
+ selecao();};
+$('forgot').onclick=()=>{$('forgot-msg').hidden=false;};
+$('logout').onclick=async()=>{loading(true);await supabase.auth.signOut();location.href='./index.html';};
+(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session)selecao();else loading(false);})();
 </script></body></html>
