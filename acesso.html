@@ -19,6 +19,7 @@ const msg=document.getElementById('msg'),pw=document.getElementById('pw');
 const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/[0-9]/.test(v),sym:v=>/[#\-@!&*]/.test(v)};
 pw.oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.style.color=regras[li.dataset.r](pw.value)?'green':'');
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
+const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app'};
 async function selecao(user){
  const {data,error}=await supabase.from('perfis_usuarios').select('papel,escola_id').eq('auth_uid',user.id).eq('ativo',true);
  const box=document.getElementById('selecao');
@@ -28,7 +29,7 @@ async function selecao(user){
  if(escolaIds.length){const {data:es}=await supabase.from('escolas').select('id,nome').in('id',escolaIds);(es||[]).forEach(e=>nomes[e.id]=e.nome);}
  function sistema(perfis,escolaId){
   const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];
-  const entrar=s=>{localStorage.setItem('sigea_escola_id',escolaId||'');localStorage.setItem('sigea_sistema',s);box.innerHTML='<p>Acesso direto: <strong>'+s+'</strong></p>';};
+  const entrar=s=>{const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);box.innerHTML='<p>Redirecionando para <strong>'+s+'</strong>…</p>';location.href=u.toString();};
   if(ops.length===1){entrar(ops[0]);return;}
   box.innerHTML='<h2>Qual sistema deseja acessar?</h2>'+ops.map(s=>`<button type="button" data-s="${s}">${s}</button>`).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>entrar(b.dataset.s));
