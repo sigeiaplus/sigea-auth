@@ -64,7 +64,7 @@ async function selecao(){
  function portais(perfis,escolaId){
   const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];if(ops.includes('SIDED'))ops.push('SIGEIA Avaliações');
   const entrar=async s=>{loading(true);const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);
-   if(s==='SIDED'){u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:'SIDED',escola_id:escolaId}});if(error||!data?.codigo){loading(false);pm.textContent='Não foi possível abrir o SIDED. Tente novamente.';pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
+   if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:s,escola_id:escolaId}});if(error||!data?.codigo){loading(false);pm.textContent=`Não foi possível abrir o ${s}. Tente novamente.`;pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
    location.href=u.toString();};
   if(ops.length===1){entrar(ops[0]);return;}
   box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><img class="portal-logo" src="${LOGOS[s]}" alt="Logo ${s}" loading="lazy" onerror="this.outerHTML='<span class=\'portal-logo portal-logo-fallback\' aria-hidden=\'true\'>${s.charAt(0)}</span>'"><span class="portal-text"><strong>${s}</strong><span>${DESC[s]||''}</span></span></button>`).join('');
