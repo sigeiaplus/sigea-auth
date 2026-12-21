@@ -12,12 +12,18 @@ const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: cors });
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const { cpf, senha } = await req.json().catch(() => ({}));
+  const { cpf, senha, acao } = await req.json().catch(() => ({}));
   const digits = String(cpf ?? "").replace(/\D/g, "");
-  if (digits.length !== 11 || !senha)
+  if (digits.length !== 11 || (acao !== "verificar" && !senha))
     return json({ erro: "credenciais inválidas" }, 401);
   const url = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  if (acao === "verificar") {
+    const { data: rows } = await admin.from("users").select("id,email").eq("cpf", digits).limit(2);
+    if (!rows || rows.length !== 1 || !rows[0].email)
+      return json({ erro: "cpf_nao_encontrado" }, 404);
+    return json({ ok: true });
+  }
   const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(digits));
   const cpfHash = [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, "0")).join("");
   const { data: tentativa } = await admin.from("tentativas_login")
