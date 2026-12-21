@@ -49,11 +49,11 @@ $('toggle').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'pass
 const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/[0-9]/.test(v),sym:v=>/[#\-@!&*]/.test(v)};
 $('pw').oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.classList.toggle('ok',regras[li.dataset.r]($('pw').value)));
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
-const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
+const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidege.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
 const NOMES={'SIDED':'SIDEGE','SIREDE+':'SIREDE'};const nomeExibido=s=>NOMES[s]||s;
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
 const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentSistema=SENT[new URLSearchParams(location.search).get('sent')]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`SIGEIA+ — Acessar o ${nomeExibido(sentSistema)}`;}
-const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidedplus.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
+const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidege.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 
 let etapa=1;function mostrarEtapa(n){etapa=n;$('login-step-1').hidden=n!==1;$('login-step-2').hidden=n!==2;$('step-dot-1').classList.toggle('active',n===1);$('step-dot-1').classList.toggle('done',n===2);$('step-dot-2').classList.toggle('active',n===2);$('auth-subtitle').textContent=n===1?'Informe seu CPF para continuar.':'Agora informe sua senha.';setTimeout(()=>$(n===1?'id':'pw').focus(),60);}
