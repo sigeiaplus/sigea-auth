@@ -18,16 +18,37 @@ Deno.serve(async (req) => {
     return json({ erro: "credenciais inválidas" }, 401);
   const url = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(digits));
+  const cpfHash = [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const { data: tentativa } = await admin.from("tentativas_login")
+    .select("bloqueado_ate").eq("cpf_hash", cpfHash).maybeSingle();
+  if (tentativa?.bloqueado_ate && new Date(tentativa.bloqueado_ate).getTime() > Date.now()) {
+    const restante = Math.max(1, Math.ceil((new Date(tentativa.bloqueado_ate).getTime() - Date.now()) / 1000));
+    return json({ erro: "bloqueado", retry_after_seconds: restante }, 429);
+  }
+  const falhar = async () => {
+    const { data } = await admin.rpc("registrar_falha_login", { p_cpf_hash: cpfHash });
+    const row = Array.isArray(data) ? data[0] : data;
+    if (row?.bloqueado_ate && new Date(row.bloqueado_ate).getTime() > Date.now()) {
+      const restante = Math.max(1, Math.ceil((new Date(row.bloqueado_ate).getTime() - Date.now()) / 1000));
+      return json({ erro: "bloqueado", retry_after_seconds: restante }, 429);
+    }
+    return json({ erro: "credenciais inválidas" }, 401);
+  };
+  const sucesso = async (email: string) => {
+    await admin.from("tentativas_login").delete().eq("cpf_hash", cpfHash);
+    return json({ email });
+  };
   const { data: rows } = await admin.from("users")
     .select("id,email").eq("cpf", digits).limit(2);
   if (!rows || rows.length !== 1 || !rows[0].email)
-    return json({ erro: "credenciais inválidas" }, 401);
+    return falhar();
   const email = rows[0].email;
   const anon = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!);
   const { error: authErr } = await anon.auth.signInWithPassword({ email, password: senha });
-  if (!authErr) return json({ email });
+  if (!authErr) return sucesso(email);
   const { data: ok } = await admin.rpc("verificar_senha_legado",
     { p_usuario_id: rows[0].id, p_senha: senha });
-  if (!ok) return json({ erro: "credenciais inválidas" }, 401);
-  return json({ email });
+  if (!ok) return falhar();
+  return sucesso(email);
 });
