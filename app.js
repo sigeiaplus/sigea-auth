@@ -11,11 +11,20 @@ $('login-identifier')?.addEventListener('input',e=>e.target.value=maskCPF(e.targ
 const setLoading=v=>{const o=$('loading');if(o)o.hidden=!v;const s=document.querySelector('.btn-spinner');if(s)s.hidden=!v;};
 function status(el,msg){ if(el){el.textContent=msg; el.hidden=!msg;} }
 
+
+let etapa=1;
+function mostrarEtapa(n){etapa=n;const s1=$('login-step-1'),s2=$('login-step-2');if(s1)s1.hidden=n!==1;if(s2)s2.hidden=n!==2;$('step-dot-1')?.classList.toggle('active',n===1);$('step-dot-1')?.classList.toggle('done',n===2);$('step-dot-2')?.classList.toggle('active',n===2);const sub=$('auth-subtitle');if(sub)sub.textContent=n===1?'Informe seu CPF para continuar.':'Agora informe sua senha.';const alvo=n===1?$('login-identifier'):$('login-password');setTimeout(()=>alvo?.focus(),60);}
+function avancar(){const cpf=cpfDigitos($('login-identifier').value);const st=$('identifier-error');if(cpf.length!==11){status(st,'Informe um CPF válido.');$('login-identifier').setAttribute('aria-invalid','true');$('login-identifier').focus();return;}status(st,'');$('login-identifier').removeAttribute('aria-invalid');const id=$('identity-cpf');if(id)id.textContent=maskCPF(cpf);mostrarEtapa(2);}
+$('next-button')?.addEventListener('click',avancar);
+$('back-button')?.addEventListener('click',()=>{status($('form-status'),'');mostrarEtapa(1);});
+$('login-identifier')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();avancar();}});
+
 $('toggle-password')?.addEventListener('click',()=>{
   const p=$('login-password'); p.type=p.type==='password'?'text':'password';});
 
 $('login-form')?.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(etapa===1){avancar();return;}
   const cpf=cpfDigitos($('login-identifier').value), pw=$('login-password').value;
   const st=$('form-status'), btn=$('submit-button');
   if(cpf.length!==11){status(st,'Informe um CPF válido.');return;}
