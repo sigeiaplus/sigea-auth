@@ -22,9 +22,9 @@ $('login-form')?.addEventListener('submit',async e=>{
   const {data,error}=await supabase.auth.signInWithPassword({email:res.email,password:pw});
   btn.disabled=false;
   if(error){status(st,'CPF ou senha incorretos.');return;}
-  const {data:perfis}=await supabase.from('perfis_usuarios').select('papel,escola_id')
-    .eq('auth_uid',data.user.id).eq('ativo',true);
-  if(!perfis?.length){status(st,'Conta sem vínculo ativo. Procure a secretaria para ativar seu acesso.');return;}
+  const {data:vinculos,error:errVinculos}=await supabase.functions.invoke('meus-vinculos');
+  if(errVinculos){status(st,'Não foi possível verificar seu acesso. Tente novamente.');return;}
+  if(!vinculos?.perfis?.length){status(st,'Conta sem vínculo ativo. Procure a secretaria para ativar seu acesso.');return;}
   location.href='./acesso.html';
 });
 
