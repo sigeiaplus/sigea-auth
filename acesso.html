@@ -50,8 +50,9 @@ const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),nu
 $('pw').oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.classList.toggle('ok',regras[li.dataset.r]($('pw').value)));
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
 const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
+const NOMES={'SIDED':'SIDEGE'};const nomeExibido=s=>NOMES[s]||s;
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
-const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentSistema=SENT[new URLSearchParams(location.search).get('sent')]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${sentSistema}`;b.hidden=false;document.title=`SIGEIA — Acessar o ${sentSistema}`;}
+const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentSistema=SENT[new URLSearchParams(location.search).get('sent')]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`SIGEIA — Acessar o ${nomeExibido(sentSistema)}`;}
 const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidedplus.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 
@@ -73,12 +74,12 @@ async function selecao(){
  function portais(perfis,escolaId){
   const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];if(ops.includes('SIDED'))ops.push('SIGEIA Avaliações');
   const entrar=async s=>{loading(true);const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);
-   if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:s,escola_id:escolaId}});if(error||!data?.codigo){loading(false);pm.textContent=`Não foi possível abrir o ${s}. Tente novamente.`;pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
+   if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:s,escola_id:escolaId}});if(error||!data?.codigo){loading(false);pm.textContent=`Não foi possível abrir o ${nomeExibido(s)}. Tente novamente.`;pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
    location.href=u.toString();};
   if(sentSistema&&ops.includes(sentSistema)){entrar(sentSistema);return;}
-  if(sentSistema){pm.textContent=`Seu acesso não inclui o ${sentSistema}. Selecione um portal disponível.`;pm.hidden=false;}
+  if(sentSistema){pm.textContent=`Seu acesso não inclui o ${nomeExibido(sentSistema)}. Selecione um portal disponível.`;pm.hidden=false;}
   if(ops.length===1){entrar(ops[0]);return;}
-  box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><img class="portal-logo" src="${LOGOS[s]}" alt="Logo ${s}" loading="lazy" onerror="this.outerHTML='<span class=\'portal-logo portal-logo-fallback\' aria-hidden=\'true\'>${s.charAt(0)}</span>'"><span class="portal-text"><strong>${s}</strong><span>${DESC[s]||''}</span></span></button>`).join('');
+  box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><img class="portal-logo" src="${LOGOS[s]}" alt="Logo ${nomeExibido(s)}" loading="lazy" onerror="this.outerHTML='<span class=\'portal-logo portal-logo-fallback\' aria-hidden=\'true\'>${s.charAt(0)}</span>'"><span class="portal-text"><strong>${nomeExibido(s)}</strong><span>${DESC[s]||''}</span></span></button>`).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>entrar(b.dataset.s));
  }
  if(escolaIds.length>1){
