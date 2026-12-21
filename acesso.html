@@ -77,7 +77,7 @@ $('f').onsubmit=async e=>{e.preventDefault();showMsg('');
  if(cpf.length!==11){showMsg('Informe um CPF válido.');return;}
  $('submit').disabled=true;$('spinner').hidden=false;loading(true);
  const {data:res,error:errRes}=await supabase.functions.invoke('resolver-cpf',{body:{cpf,senha:$('pw').value}});
- if(errRes||!res?.email){loading(false);$('submit').disabled=false;$('spinner').hidden=true;showMsg('CPF ou senha incorretos.');return;}
+ if(errRes||!res?.email){loading(false);$('submit').disabled=false;$('spinner').hidden=true;let msg='CPF ou senha incorretos.';try{const b=await errRes?.context?.json();if(b?.retry_after_seconds)msg=`Muitas tentativas. Aguarde ${b.retry_after_seconds} segundos e tente novamente.`;}catch{}showMsg(msg);return;}
  const {error}=await supabase.auth.signInWithPassword({email:res.email,password:$('pw').value});
  $('submit').disabled=false;$('spinner').hidden=true;
  if(error){loading(false);showMsg('CPF ou senha incorretos.');return;}
