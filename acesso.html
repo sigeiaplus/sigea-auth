@@ -11,14 +11,14 @@
 <div id="login-view">
 <h1 id="titulo" class="auth-title">Acessar sistema</h1>
 <p id="sent-banner" class="sent-banner" hidden></p><p class="auth-subtitle" id="auth-subtitle">Informe seu CPF para continuar.</p><ol class="auth-steps" aria-label="Etapas do acesso"><li id="step-dot-1" class="active"><span>1</span>Identificação</li><li id="step-dot-2"><span>2</span>Senha</li></ol>
-<form id="f" class="auth-form" novalidate><p id="msg" class="form-status" role="alert" hidden></p>
+<form id="f" class="auth-form" novalidate autocomplete="off"><p id="msg" class="form-status" role="alert" hidden></p>
 <div id="login-step-1" class="auth-step"><div class="field"><label for="id">CPF</label><div class="input-with-icon">
 <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg>
-<input id="id" required autocomplete="username" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div></div><button type="button" id="next" class="btn-primary"><span>PRÓXIMO</span><span aria-hidden="true">→</span></button><p class="auth-hint">Use o CPF vinculado à sua conta institucional.</p></div>
+<input id="id" required autocomplete="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div></div><button type="button" id="next" class="btn-primary"><span>PRÓXIMO</span><span aria-hidden="true">→</span></button><p class="auth-hint">Use o CPF vinculado à sua conta institucional.</p></div>
 <div id="login-step-2" class="auth-step" hidden><div class="identity-chip"><span class="identity-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg></span><span class="identity-text"><small>CPF informado</small><strong id="identity-cpf"></strong></span><button type="button" id="back" class="identity-change">Alterar</button></div>
 <div class="field"><label for="pw">Senha</label><div class="input-with-icon password-wrap">
 <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 3l3 3M13 6l2.5 2.5"/></svg>
-<input id="pw" type="password" required autocomplete="current-password">
+<input id="pw" type="password" required autocomplete="new-password" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore>
 <button type="button" id="toggle" class="toggle-password" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </div></div>
 
@@ -38,6 +38,10 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU");
 const $=id=>document.getElementById(id);
+const SESSAO_MAX_MS=24*60*60*1000,SESSAO_INICIO_KEY='sigeia_sessao_inicio';
+const marcarInicioSessao=()=>{try{localStorage.setItem(SESSAO_INICIO_KEY,String(Date.now()));}catch{}};
+async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);}catch{}await supabase.auth.signOut();return false;}return true;}
+
 const loading=v=>{$('loading').hidden=!v;};
 const maskCPF=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');};
 $('id').addEventListener('input',e=>e.target.value=maskCPF(e.target.value));
@@ -91,8 +95,8 @@ $('f').onsubmit=async e=>{e.preventDefault();if(etapa===1){avancar();return;}sho
  const {error}=await supabase.auth.signInWithPassword({email:res.email,password:$('pw').value});
  $('submit').disabled=false;$('spinner').hidden=true;
  if(error){loading(false);showMsg('CPF ou senha incorretos.');return;}
- selecao();};
+ marcarInicioSessao();selecao();};
 $('forgot').onclick=()=>{$('forgot-msg').hidden=false;};
-$('logout').onclick=async()=>{loading(true);await supabase.auth.signOut();location.href='./index.html';};
-(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session)selecao();else loading(false);})();
+$('logout').onclick=async()=>{loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);}catch{}await supabase.auth.signOut();location.href='./index.html';};
+(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))selecao();else{loading(false);if(session)showMsg('Sua sessão expirou após 24 horas. Entre novamente.');}})();
 </script></body></html>
