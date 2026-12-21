@@ -7,7 +7,7 @@
 <body>
 <div id="loading" class="loading-overlay" role="status" aria-live="polite"><div class="loading-box"><span class="loading-spinner"></span><p>Carregando…</p></div></div>
 <main class="auth-shell"><section class="auth-card" aria-labelledby="titulo">
-<div class="brand"><img class="brand-mark" src="./logo.png" alt="SIGEIA+" width="44" height="44"><span class="brand-name">SIGEIA</span></div>
+<div class="brand"><img class="brand-mark" src="./logo.png" alt="SIGEIA+" width="44" height="44"><span class="brand-name">SIGEIA+</span></div>
 <div id="login-view">
 <h1 id="titulo" class="auth-title">Acessar sistema</h1>
 <p id="sent-banner" class="sent-banner" hidden></p><p class="auth-subtitle" id="auth-subtitle">Informe seu CPF para continuar.</p><ol class="auth-steps" aria-label="Etapas do acesso"><li id="step-dot-1" class="active"><span>1</span>Identificação</li><li id="step-dot-2"><span>2</span>Senha</li></ol>
@@ -33,7 +33,7 @@
 <p id="portal-msg" class="form-status" role="alert" hidden></p>
 <div class="form-links"><button id="logout" type="button" class="link-button">Sair</button></div>
 </div>
-</section><p class="auth-footer">SIGEIA · Sistema Integrado de Gestão Educacional e Administrativa</p></main>
+</section><p class="auth-footer">SIGEIA+ · Sistema Integrado de Gestão Educacional e Administrativa</p></main>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU");
@@ -49,11 +49,11 @@ $('toggle').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'pass
 const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/[0-9]/.test(v),sym:v=>/[#\-@!&*]/.test(v)};
 $('pw').oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.classList.toggle('ok',regras[li.dataset.r]($('pw').value)));
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
-const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidedplus.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
-const NOMES={'SIDED':'SIDEGE'};const nomeExibido=s=>NOMES[s]||s;
+const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidege.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
+const NOMES={'SIDED':'SIDEGE','SIREDE+':'SIREDE'};const nomeExibido=s=>NOMES[s]||s;
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
-const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentSistema=SENT[new URLSearchParams(location.search).get('sent')]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`SIGEIA — Acessar o ${nomeExibido(sentSistema)}`;}
-const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidedplus.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
+const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentSistema=SENT[new URLSearchParams(location.search).get('sent')]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`SIGEIA+ — Acessar o ${nomeExibido(sentSistema)}`;}
+const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidege.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 
 let etapa=1;function mostrarEtapa(n){etapa=n;$('login-step-1').hidden=n!==1;$('login-step-2').hidden=n!==2;$('step-dot-1').classList.toggle('active',n===1);$('step-dot-1').classList.toggle('done',n===2);$('step-dot-2').classList.toggle('active',n===2);$('auth-subtitle').textContent=n===1?'Informe seu CPF para continuar.':'Agora informe sua senha.';setTimeout(()=>$(n===1?'id':'pw').focus(),60);}
