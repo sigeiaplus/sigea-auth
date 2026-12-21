@@ -5,12 +5,12 @@
 <div class="brand"><img class="brand-mark" src="./logo.png" alt="SIGEA+" width="44" height="44"><span class="brand-name">SIGEA-AUTH</span></div>
 <h1 class="auth-title">Acessar sistema</h1>
 <form id="f" class="auth-form">
-<div class="field"><label for="id">CPF ou e-mail</label><input id="id" required autocomplete="username"></div>
+<div class="field"><label for="id">CPF</label><input id="id" required autocomplete="username" inputmode="numeric" placeholder="000.000.000-00"></div>
 <div class="field"><label for="pw">Senha</label><input id="pw" type="password" required autocomplete="current-password"></div>
 <ul id="regras"><li data-r="len">Mínimo de 8 caracteres</li><li data-r="up">1 letra maiúscula</li>
 <li data-r="low">1 letra minúscula</li><li data-r="num">1 número</li><li data-r="sym">1 símbolo (# - @ ! &amp; *)</li></ul>
 <button type="submit">Entrar</button><p id="msg" role="alert"></p>
-<a href="#" id="forgot">Esqueci minha senha</a> · <a href="./login.html">Ativar conta / Magic Link</a>
+<a href="#" id="forgot">Esqueci minha senha</a>
 </form><div id="selecao"></div><button id="logout" type="button">Sair</button>
 </section></main><script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -18,25 +18,34 @@ const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGci
 const msg=document.getElementById('msg'),pw=document.getElementById('pw');
 const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/[0-9]/.test(v),sym:v=>/[#\-@!&*]/.test(v)};
 pw.oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.style.color=regras[li.dataset.r](pw.value)?'green':'');
+const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
 async function selecao(user){
- const {data}=await supabase.from('perfis_usuarios').select('*').eq('auth_uid',user.id).eq('ativo',true);
+ const {data,error}=await supabase.from('perfis_usuarios').select('papel,escola_id').eq('auth_uid',user.id).eq('ativo',true);
  const box=document.getElementById('selecao');
- if(!data||!data.length){box.textContent='Nenhum vínculo ativo. Procure a secretaria.';return;}
- const redes=[...new Set(data.map(p=>p.rede_id).filter(Boolean))];
- const sistemas={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
- const ops=[...new Set(data.map(p=>sistemas[p.papel]).filter(Boolean))];
- box.innerHTML=(redes.length>1?'<h2>Selecione a rede que deseja acessar</h2>'+redes.map(r=>`<button>${r}</button>`).join(''):'')
-  +(ops.length>1?'<h2>Qual sistema deseja acessar?</h2>'+ops.map(s=>`<button>${s}</button>`).join(''):'<p>Acesso: '+ops.join(', ')+'</p>');
+ if(error||!data?.length){box.textContent='Nenhum vínculo ativo. Procure a secretaria.';return;}
+ const escolaIds=[...new Set(data.map(p=>p.escola_id).filter(Boolean))];
+ let nomes={};
+ if(escolaIds.length){const {data:es}=await supabase.from('escolas').select('id,nome').in('id',escolaIds);(es||[]).forEach(e=>nomes[e.id]=e.nome);}
+ function sistema(perfis,escolaId){
+  const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];
+  const entrar=s=>{localStorage.setItem('sigea_escola_id',escolaId||'');localStorage.setItem('sigea_sistema',s);box.innerHTML='<p>Acesso direto: <strong>'+s+'</strong></p>';};
+  if(ops.length===1){entrar(ops[0]);return;}
+  box.innerHTML='<h2>Qual sistema deseja acessar?</h2>'+ops.map(s=>`<button type="button" data-s="${s}">${s}</button>`).join('');
+  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>entrar(b.dataset.s));
+ }
+ if(escolaIds.length>1){
+  box.innerHTML='<h2>Selecione a escola</h2>'+escolaIds.map(id=>`<button type="button" data-e="${id}">${nomes[id]||id}</button>`).join('');
+  box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>sistema(data.filter(p=>p.escola_id===b.dataset.e),b.dataset.e));
+ } else sistema(data,escolaIds[0]||null);
 }
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();
- const id=document.getElementById('id').value.trim();
- if(!id.includes('@')){msg.textContent='Login por CPF depende da resolução segura no servidor; use seu e-mail ou ative a conta.';return;}
- const {data,error}=await supabase.auth.signInWithPassword({email:id,password:pw.value});
- if(error){msg.textContent=error.message;return;} selecao(data.user);};
-document.getElementById('forgot').onclick=async e=>{e.preventDefault();
- const id=document.getElementById('id').value.trim();
- if(!id.includes('@')){msg.textContent='Informe seu e-mail.';return;}
- const {error}=await supabase.auth.resetPasswordForEmail(id);
- msg.textContent=error?error.message:'E-mail de recuperação enviado.';};
+ const cpf=document.getElementById('id').value.replace(/\D/g,'');
+ if(cpf.length!==11){msg.textContent='Informe um CPF válido.';return;}
+ const {data:res,error:errRes}=await supabase.functions.invoke('resolver-cpf',{body:{cpf,senha:pw.value}});
+ if(errRes||!res?.email){msg.textContent='CPF ou senha incorretos.';return;}
+ const {data,error}=await supabase.auth.signInWithPassword({email:res.email,password:pw.value});
+ if(error){msg.textContent='CPF ou senha incorretos.';return;} selecao(data.user);};
+document.getElementById('forgot').onclick=e=>{e.preventDefault();
+ msg.textContent='Entre em contato com a secretaria escolar para redefinir a sua senha';};
 document.getElementById('logout').onclick=async()=>{await supabase.auth.signOut();msg.textContent='Sessão encerrada.';};
 </script></body></html>
