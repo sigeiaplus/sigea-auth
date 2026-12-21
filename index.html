@@ -24,7 +24,7 @@
       <p class="auth-subtitle" id="auth-subtitle">Informe seu CPF para continuar.</p>
       <ol class="auth-steps" aria-label="Etapas do acesso"><li id="step-dot-1" class="active"><span>1</span>Identificação</li><li id="step-dot-2"><span>2</span>Senha</li></ol>
 
-      <form id="login-form" class="auth-form" novalidate>
+      <form id="login-form" class="auth-form" novalidate autocomplete="off">
        <div id="login-step-1" class="auth-step">
         <div class="field">
           <label for="login-identifier">CPF</label>
@@ -38,7 +38,7 @@
               name="identifier"
               type="text"
               inputmode="numeric"
-              autocomplete="username"
+              autocomplete="off" data-lpignore="true" data-1p-ignore
               autocapitalize="none"
               spellcheck="false"
               required maxlength="14" placeholder="000.000.000-00"
@@ -63,7 +63,7 @@
               id="login-password"
               name="password"
               type="password"
-              autocomplete="current-password"
+              autocomplete="new-password" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore
               required
               aria-describedby="password-error"
             />
