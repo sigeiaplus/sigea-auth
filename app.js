@@ -5,6 +5,10 @@ const supabase = createClient(
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU"
 );
 const $ = id => document.getElementById(id);
+const SESSAO_MAX_MS=24*60*60*1000,SESSAO_INICIO_KEY='sigeia_sessao_inicio';
+const marcarInicioSessao=()=>{try{localStorage.setItem(SESSAO_INICIO_KEY,String(Date.now()));}catch{}};
+async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);}catch{}await supabase.auth.signOut();return false;}return true;}
+
 const cpfDigitos = v => v.replace(/\D/g,'');
 const maskCPF=v=>{const d=cpfDigitos(v).slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');};
 $('login-identifier')?.addEventListener('input',e=>e.target.value=maskCPF(e.target.value));
@@ -35,6 +39,7 @@ $('login-form')?.addEventListener('submit',async e=>{
   const {data,error}=await supabase.auth.signInWithPassword({email:res.email,password:pw});
   btn.disabled=false;
   if(error){setLoading(false);status(st,'CPF ou senha incorretos.');return;}
+  marcarInicioSessao();
   const {data:vinculos,error:errVinculos}=await supabase.functions.invoke('meus-vinculos');
   if(errVinculos){setLoading(false);status(st,'Não foi possível verificar seu acesso. Tente novamente.');return;}
   if(!vinculos?.perfis?.length){setLoading(false);status(st,'Conta sem vínculo ativo. Procure a secretaria para ativar seu acesso.');return;}
@@ -44,5 +49,5 @@ $('login-form')?.addEventListener('submit',async e=>{
 $('forgot-password-link')?.addEventListener('click',e=>{e.preventDefault();$('forgot-modal').hidden=false;});
 $('forgot-close')?.addEventListener('click',()=>$('forgot-modal').hidden=true);
 $('forgot-back-to-login')?.addEventListener('click',()=>$('forgot-modal').hidden=true);
-supabase.auth.onAuthStateChange((_e,s)=>{ if(s) console.info('SIGEA-AUTH sessão ativa'); });
+(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))location.href='./acesso.html'+location.search;})();
 export { supabase };
