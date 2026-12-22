@@ -5,9 +5,11 @@ const supabase = createClient(
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU"
 );
 const $ = id => document.getElementById(id);
-const SESSAO_MAX_MS=24*60*60*1000,SESSAO_INICIO_KEY='sigeia_sessao_inicio';
+const SESSAO_MAX_MS=24*60*60*1000,SESSAO_INICIO_KEY='sigeia_sessao_inicio',CPF_MASCARADO_KEY='sigeia_cpf_mascarado';
+const mascararCPF=v=>{const d=String(v??'').replace(/\D/g,'');return d.length===11?`***.${d.slice(3,6)}.${d.slice(6,9)}-**`:'***.***.***-**';};
+const salvarCpfMascarado=cpf=>{try{localStorage.setItem(CPF_MASCARADO_KEY,mascararCPF(cpf));}catch{}};
 const marcarInicioSessao=()=>{try{localStorage.setItem(SESSAO_INICIO_KEY,String(Date.now()));}catch{}};
-async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);}catch{}await supabase.auth.signOut();return false;}return true;}
+async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut();return false;}return true;}
 
 const cpfDigitos = v => v.replace(/\D/g,'');
 const maskCPF=v=>{const d=cpfDigitos(v).slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');};
@@ -19,7 +21,7 @@ function status(el,msg){ if(el){el.textContent=msg; el.hidden=!msg;} }
 const SENT={'sirede':'SIREDE','sided':'SIDEGE','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentSistema=SENT[new URLSearchParams(location.search).get('sent')]||null;if(sentSistema){const b=$('sent-banner');if(b){b.textContent=`Você está acessando o ${sentSistema}`;b.hidden=false;}document.title=`SIGEIA+ — Acessar o ${sentSistema}`;}
 let etapa=1;
 function mostrarEtapa(n){etapa=n;const s1=$('login-step-1'),s2=$('login-step-2');if(s1)s1.hidden=n!==1;if(s2)s2.hidden=n!==2;$('step-dot-1')?.classList.toggle('active',n===1);$('step-dot-1')?.classList.toggle('done',n===2);$('step-dot-2')?.classList.toggle('active',n===2);const sub=$('auth-subtitle');if(sub)sub.textContent=n===1?'Informe seu CPF para continuar.':'Agora informe sua senha.';const alvo=n===1?$('login-identifier'):$('login-password');setTimeout(()=>alvo?.focus(),60);}
-async function avancar(){const cpf=cpfDigitos($('login-identifier').value);const st=$('identifier-error');if(cpf.length!==11){status(st,'Informe um CPF válido.');$('login-identifier').setAttribute('aria-invalid','true');$('login-identifier').focus();return;}status(st,'');setLoading(true);const {error}=await supabase.functions.invoke('resolver-cpf',{body:{acao:'verificar',cpf}});setLoading(false);if(error){status(st,'CPF não encontrado. Confira o número ou procure a secretaria.');$('login-identifier').setAttribute('aria-invalid','true');$('login-identifier').focus();return;}$('login-identifier').removeAttribute('aria-invalid');const id=$('identity-cpf');if(id)id.textContent=maskCPF(cpf);mostrarEtapa(2);}
+async function avancar(){const cpf=cpfDigitos($('login-identifier').value);const st=$('identifier-error');if(cpf.length!==11){status(st,'Informe um CPF válido.');$('login-identifier').setAttribute('aria-invalid','true');$('login-identifier').focus();return;}status(st,'');setLoading(true);const {error}=await supabase.functions.invoke('resolver-cpf',{body:{acao:'verificar',cpf}});setLoading(false);if(error){status(st,'CPF não encontrado. Confira o número ou procure a secretaria.');$('login-identifier').setAttribute('aria-invalid','true');$('login-identifier').focus();return;}$('login-identifier').removeAttribute('aria-invalid');const id=$('identity-cpf');if(id)id.textContent=mascararCPF(cpf);mostrarEtapa(2);}
 $('next-button')?.addEventListener('click',avancar);
 $('back-button')?.addEventListener('click',()=>{status($('form-status'),'');mostrarEtapa(1);});
 $('login-identifier')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();avancar();}});
@@ -39,7 +41,7 @@ $('login-form')?.addEventListener('submit',async e=>{
   const {data,error}=await supabase.auth.signInWithPassword({email:res.email,password:pw});
   btn.disabled=false;
   if(error){setLoading(false);status(st,'CPF ou senha incorretos.');return;}
-  marcarInicioSessao();
+  marcarInicioSessao();salvarCpfMascarado(cpf);
   const {data:vinculos,error:errVinculos}=await supabase.functions.invoke('meus-vinculos');
   if(errVinculos){setLoading(false);status(st,'Não foi possível verificar seu acesso. Tente novamente.');return;}
   if(!vinculos?.perfis?.length){setLoading(false);status(st,'Conta sem vínculo ativo. Procure a secretaria para ativar seu acesso.');return;}

@@ -33,14 +33,24 @@
 <p id="portal-msg" class="form-status" role="alert" hidden></p>
 <div class="form-links"><button id="logout" type="button" class="link-button">Sair</button></div>
 </div>
+<div id="confirm-view" hidden>
+<h1 id="confirm-title" class="auth-title">Deseja acessar o sistema?</h1>
+<p class="auth-subtitle">Você já está conectado nesta conta.</p>
+<div class="identity-chip confirm-identity"><span class="identity-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg></span><span class="identity-text"><strong id="confirm-name"></strong><small id="confirm-cpf"></small></span></div>
+<div class="confirm-actions"><button id="confirm-continue" type="button" class="btn-primary"><span>Continuar</span></button><button id="confirm-switch" type="button" class="btn-secondary">Trocar de conta</button></div>
+</div>
 </section><p class="auth-footer">SIGEIA+ · Sistema Integrado de Gestão Educacional e Administrativa</p></main>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU");
 const $=id=>document.getElementById(id);
-const SESSAO_MAX_MS=24*60*60*1000,SESSAO_INICIO_KEY='sigeia_sessao_inicio';
+const SESSAO_MAX_MS=24*60*60*1000,SESSAO_INICIO_KEY='sigeia_sessao_inicio',CPF_MASCARADO_KEY='sigeia_cpf_mascarado';
+const mascararCPF=v=>{const d=String(v??'').replace(/\D/g,'');return d.length===11?`***.${d.slice(3,6)}.${d.slice(6,9)}-**`:'***.***.***-**';};
+const cpfMascaradoValido=v=>/^\*\*\*\.\d{3}\.\d{3}-\*\*$/.test(String(v??''));
+const salvarCpfMascarado=cpf=>{try{localStorage.setItem(CPF_MASCARADO_KEY,mascararCPF(cpf));}catch{}};
+const cpfMascaradoSalvo=()=>{try{const v=localStorage.getItem(CPF_MASCARADO_KEY);return cpfMascaradoValido(v)?v:null;}catch{return null;}};
 const marcarInicioSessao=()=>{try{localStorage.setItem(SESSAO_INICIO_KEY,String(Date.now()));}catch{}};
-async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);}catch{}await supabase.auth.signOut();return false;}return true;}
+async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut();return false;}return true;}
 
 const loading=v=>{$('loading').hidden=!v;};
 const maskCPF=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');};
@@ -52,21 +62,42 @@ const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','pr
 const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidege.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
 const NOMES={'SIDED':'SIDEGE','SIREDE+':'SIREDE'};const nomeExibido=s=>NOMES[s]||s;
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
-const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentSistema=SENT[new URLSearchParams(location.search).get('sent')]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`SIGEIA+ — Acessar o ${nomeExibido(sentSistema)}`;}
+const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentParam=new URLSearchParams(location.search).get('sent');const sentSistema=SENT[sentParam]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`SIGEIA+ — Acessar o ${nomeExibido(sentSistema)}`;}
 const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidege.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 
 let etapa=1;function mostrarEtapa(n){etapa=n;$('login-step-1').hidden=n!==1;$('login-step-2').hidden=n!==2;$('step-dot-1').classList.toggle('active',n===1);$('step-dot-1').classList.toggle('done',n===2);$('step-dot-2').classList.toggle('active',n===2);$('auth-subtitle').textContent=n===1?'Informe seu CPF para continuar.':'Agora informe sua senha.';setTimeout(()=>$(n===1?'id':'pw').focus(),60);}
-async function avancar(){const cpf=$('id').value.replace(/\D/g,'');if(cpf.length!==11){showMsg('Informe um CPF válido.');$('id').focus();return;}showMsg('');loading(true);const {error}=await supabase.functions.invoke('resolver-cpf',{body:{acao:'verificar',cpf}});loading(false);if(error){showMsg('CPF não encontrado. Confira o número ou procure a secretaria.');$('id').focus();return;}$('identity-cpf').textContent=maskCPF(cpf);mostrarEtapa(2);}
+async function avancar(){const cpf=$('id').value.replace(/\D/g,'');if(cpf.length!==11){showMsg('Informe um CPF válido.');$('id').focus();return;}showMsg('');loading(true);const {error}=await supabase.functions.invoke('resolver-cpf',{body:{acao:'verificar',cpf}});loading(false);if(error){showMsg('CPF não encontrado. Confira o número ou procure a secretaria.');$('id').focus();return;}$('identity-cpf').textContent=mascararCPF(cpf);mostrarEtapa(2);}
 $('next').onclick=avancar;$('back').onclick=()=>{showMsg('');mostrarEtapa(1);};$('id').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();avancar();}});
-async function selecao(){
+async function cpfMascaradoAtual(vinculos){
+ if(cpfMascaradoValido(vinculos?.cpf_mascarado))return vinculos.cpf_mascarado;
+ const salvo=cpfMascaradoSalvo();if(salvo)return salvo;
+ try{const {data:{session}}=await supabase.auth.getSession();const u=session?.user;
+  const candidatos=[u?.user_metadata?.cpf,u?.app_metadata?.cpf];
+  const localEmail=String(u?.email||'').split('@')[0];if(/^[\d.\-]+$/.test(localEmail))candidatos.push(localEmail);
+  for(const c of candidatos){if(String(c??'').replace(/\D/g,'').length===11)return mascararCPF(c);}
+ }catch{}
+ return '***.***.***-**';
+}
+async function trocarConta(){loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut();location.href='./acesso.html'+(sentParam?`?sent=${encodeURIComponent(sentParam)}`:'');}
+function mostrarConfirmacao(nome,cpfMascarado,continuar){
+ $('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=false;
+ $('confirm-title').textContent=`Deseja acessar o ${nomeExibido(sentSistema)}?`;
+ $('confirm-name').textContent=nome||'Conta conectada';
+ $('confirm-cpf').textContent=`CPF ${cpfMascarado}`;
+ const btn=$('confirm-continue');btn.disabled=false;
+ btn.onclick=()=>{btn.disabled=true;continuar();};
+ $('confirm-switch').onclick=trocarConta;
+ setTimeout(()=>btn.focus(),60);
+}
+async function selecao(confirmarSessaoSalva=false){
  loading(true);
  const {data:vinculos,error}=await supabase.functions.invoke('meus-vinculos');
  loading(false);
- $('login-view').hidden=true;$('portal-view').hidden=false;
+ $('login-view').hidden=true;$('confirm-view').hidden=true;$('portal-view').hidden=false;
  const box=$('selecao'),pm=$('portal-msg');
  if(error){pm.textContent='Não foi possível verificar seu acesso. Tente novamente.';pm.hidden=false;return;}
- $('ola').textContent=vinculos?.nome?`Olá, ${vinculos.nome}`:'Olá';
+ const nomeUsuario=vinculos?.nome||'';$('ola').textContent=nomeUsuario?`Olá, ${nomeUsuario}`:'Olá';
  const data=vinculos?.perfis||[];
  if(!data.length){pm.textContent='Nenhum vínculo ativo. Procure a secretaria.';pm.hidden=false;return;}
  const escolaIds=[...new Set(data.map(p=>p.escola_id).filter(Boolean))];
@@ -74,9 +105,12 @@ async function selecao(){
  function portais(perfis,escolaId){
   const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];if(ops.includes('SIDED'))ops.push('SIGEIA Avaliações');
   const entrar=async s=>{loading(true);const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);
-   if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:s,escola_id:escolaId}});if(error||!data?.codigo){loading(false);pm.textContent=`Não foi possível abrir o ${nomeExibido(s)}. Tente novamente.`;pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
+   if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:s,escola_id:escolaId}});if(error||!data?.codigo){loading(false);$('confirm-view').hidden=true;$('portal-view').hidden=false;pm.textContent=`Não foi possível abrir o ${nomeExibido(s)}. Tente novamente.`;pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
    location.href=u.toString();};
-  if(sentSistema&&ops.includes(sentSistema)){entrar(sentSistema);return;}
+  if(sentSistema&&ops.includes(sentSistema)){
+   if(confirmarSessaoSalva){cpfMascaradoAtual(vinculos).then(m=>mostrarConfirmacao(nomeUsuario,m,()=>entrar(sentSistema)));return;}
+   entrar(sentSistema);return;
+  }
   if(sentSistema){pm.textContent=`Seu acesso não inclui o ${nomeExibido(sentSistema)}. Selecione um portal disponível.`;pm.hidden=false;}
   if(ops.length===1){entrar(ops[0]);return;}
   box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><img class="portal-logo" src="${LOGOS[s]}" alt="Logo ${nomeExibido(s)}" loading="lazy" onerror="this.outerHTML='<span class=\'portal-logo portal-logo-fallback\' aria-hidden=\'true\'>${s.charAt(0)}</span>'"><span class="portal-text"><strong>${nomeExibido(s)}</strong><span>${DESC[s]||''}</span></span></button>`).join('');
@@ -96,8 +130,8 @@ $('f').onsubmit=async e=>{e.preventDefault();if(etapa===1){avancar();return;}sho
  const {error}=await supabase.auth.signInWithPassword({email:res.email,password:$('pw').value});
  $('submit').disabled=false;$('spinner').hidden=true;
  if(error){loading(false);showMsg('CPF ou senha incorretos.');return;}
- marcarInicioSessao();selecao();};
+ marcarInicioSessao();salvarCpfMascarado(cpf);selecao();};
 $('forgot').onclick=()=>{$('forgot-msg').hidden=false;};
-$('logout').onclick=async()=>{loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);}catch{}await supabase.auth.signOut();location.href='./index.html';};
-(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))selecao();else{loading(false);if(session)showMsg('Sua sessão expirou após 24 horas. Entre novamente.');}})();
+$('logout').onclick=async()=>{loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut();location.href='./index.html';};
+(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))selecao(true);else{loading(false);if(session)showMsg('Sua sessão expirou após 24 horas. Entre novamente.');}})();
 </script></body></html>
