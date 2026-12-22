@@ -5,9 +5,9 @@
 <link rel="icon" type="image/png" href="./favicon.png">
 <link rel="stylesheet" href="./style.css"></head>
 <body>
-<div id="loading" class="loading-overlay" role="status" aria-live="polite"><div class="loading-box"><span class="loading-spinner"></span><p>Carregando…</p></div></div>
+<div id="loading" class="loading-overlay" role="status" aria-live="polite"><div class="loading-box"><img id="loading-logo" class="loading-logo" src="./logo.png" alt="" width="72" height="72" hidden><span class="loading-spinner"></span><p id="loading-text">Carregando…</p></div></div>
 <main class="auth-shell"><section class="auth-card" aria-labelledby="titulo">
-<div class="brand"><img class="brand-mark" src="./logo.png" alt="SIGEIA+" width="44" height="44"><span class="brand-name">SIGEIA+</span></div>
+<div class="brand"><img id="brand-logo" class="brand-mark" src="./logo.png" alt="SIGEIA+" width="44" height="44"><span id="brand-name" class="brand-name">SIGEIA+</span></div>
 <div id="login-view">
 <h1 id="titulo" class="auth-title">Acessar sistema</h1>
 <p id="sent-banner" class="sent-banner" hidden></p><p class="auth-subtitle" id="auth-subtitle">Informe seu CPF para continuar.</p><ol class="auth-steps" aria-label="Etapas do acesso"><li id="step-dot-1" class="active"><span>1</span>Identificação</li><li id="step-dot-2"><span>2</span>Senha</li></ol>
@@ -46,13 +46,18 @@ const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGci
 const $=id=>document.getElementById(id);
 const SESSAO_MAX_MS=24*60*60*1000,SESSAO_INICIO_KEY='sigeia_sessao_inicio',CPF_MASCARADO_KEY='sigeia_cpf_mascarado';
 const mascararCPF=v=>{const d=String(v??'').replace(/\D/g,'');return d.length===11?`***.${d.slice(3,6)}.${d.slice(6,9)}-**`:'***.***.***-**';};
+const mascararNome=nome=>String(nome??'').trim().split(/\s+/).filter(Boolean).map(p=>{if(p.length<=3)return p;if(p.length<=5)return p.slice(0,2)+'***'+p.slice(-1);return p.slice(0,3)+'***'+p.slice(-2);}).join(' ');
 const cpfMascaradoValido=v=>/^\*\*\*\.\d{3}\.\d{3}-\*\*$/.test(String(v??''));
 const salvarCpfMascarado=cpf=>{try{localStorage.setItem(CPF_MASCARADO_KEY,mascararCPF(cpf));}catch{}};
 const cpfMascaradoSalvo=()=>{try{const v=localStorage.getItem(CPF_MASCARADO_KEY);return cpfMascaradoValido(v)?v:null;}catch{return null;}};
 const marcarInicioSessao=()=>{try{localStorage.setItem(SESSAO_INICIO_KEY,String(Date.now()));}catch{}};
 async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut();return false;}return true;}
 
-const loading=v=>{$('loading').hidden=!v;};
+const loading=v=>{$('loading').hidden=!v;if(!v){const lt=$('loading-text');if(lt)lt.textContent='Carregando…';const ll=$('loading-logo');if(ll)ll.hidden=true;}};
+function aplicarMarca(s){if(!s||!LOGOS[s])return;const img=$('brand-logo'),nome=$('brand-name');if(img){img.onerror=()=>{img.onerror=null;img.src='./logo.png';};img.src=LOGOS[s];img.alt=nomeExibido(s);}if(nome)nome.textContent=nomeExibido(s);}
+function mostrarCarregandoDestino(s){const ll=$('loading-logo'),lt=$('loading-text');if(ll&&LOGOS[s]){ll.onerror=()=>{ll.onerror=null;ll.src='./logo.png';};ll.src=LOGOS[s];ll.alt=`Logo ${nomeExibido(s)}`;ll.hidden=false;}if(lt)lt.textContent=`Acessando o ${nomeExibido(s)}…`;$('loading').hidden=false;}
+const origensPreaquecidas=new Set();
+function preaquecerDestino(origem){try{if(!origem||origensPreaquecidas.has(origem))return;origensPreaquecidas.add(origem);for(const rel of['preconnect','dns-prefetch']){const l=document.createElement('link');l.rel=rel;l.href=origem;document.head.appendChild(l);}const p=document.createElement('link');p.rel='prefetch';p.as='document';p.href=origem+'/';document.head.appendChild(p);fetch(origem+'/',{mode:'no-cors',credentials:'omit',cache:'no-store'}).catch(()=>{});}catch{}}
 const maskCPF=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');};
 $('id').addEventListener('input',e=>e.target.value=maskCPF(e.target.value));
 $('toggle').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'password';};
@@ -63,7 +68,8 @@ const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidege.vercel
 const NOMES={'SIDED':'SIDEGE','SIREDE+':'SIREDE'};const nomeExibido=s=>NOMES[s]||s;
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
 const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentParam=new URLSearchParams(location.search).get('sent');const sentSistema=SENT[sentParam]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`Acessar o ${nomeExibido(sentSistema)}`;}
-const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidege.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
+const LOGOS={'SIREDE+':'./logo-sirede.svg','SIDED':'./logo-sidege.png','SIALUNO':'./logo-sialuno.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
+if(sentSistema){aplicarMarca(sentSistema);if(URLS[sentSistema])preaquecerDestino(new URL(URLS[sentSistema]).origin);}
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 
 let etapa=1;function mostrarEtapa(n){etapa=n;$('login-step-1').hidden=n!==1;$('login-step-2').hidden=n!==2;$('step-dot-1').classList.toggle('active',n===1);$('step-dot-1').classList.toggle('done',n===2);$('step-dot-2').classList.toggle('active',n===2);$('auth-subtitle').textContent=n===1?'Informe seu CPF para continuar.':'Agora informe sua senha.';setTimeout(()=>$(n===1?'id':'pw').focus(),60);}
@@ -82,8 +88,9 @@ async function cpfMascaradoAtual(vinculos){
 async function trocarConta(){loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut();location.href='./acesso.html'+(sentParam?`?sent=${encodeURIComponent(sentParam)}`:'');}
 function mostrarConfirmacao(nome,cpfMascarado,continuar){
  $('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=false;
+ aplicarMarca(sentSistema);
  $('confirm-title').textContent=`Deseja acessar o ${nomeExibido(sentSistema)}?`;
- $('confirm-name').textContent=nome||'Conta conectada';
+ $('confirm-name').textContent=nome?mascararNome(nome):'Conta conectada';
  $('confirm-cpf').textContent=`CPF ${cpfMascarado}`;
  const btn=$('confirm-continue');btn.disabled=false;
  btn.onclick=()=>{btn.disabled=true;continuar();};
@@ -104,8 +111,9 @@ async function selecao(confirmarSessaoSalva=false){
  const nomes={};(vinculos.escolas||[]).forEach(e=>nomes[e.id]=e.nome);
  function portais(perfis,escolaId){
   const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];if(ops.includes('SIDED'))ops.push('SIGEIA Avaliações');
-  const entrar=async s=>{loading(true);const u=new URL(URLS[s]);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);
+  const entrar=async s=>{const inicioTransicao=Date.now();aplicarMarca(s);mostrarCarregandoDestino(s);const u=new URL(URLS[s]);preaquecerDestino(u.origin);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);
    if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:s,escola_id:escolaId}});if(error||!data?.codigo){loading(false);$('confirm-view').hidden=true;$('portal-view').hidden=false;pm.textContent=`Não foi possível abrir o ${nomeExibido(s)}. Tente novamente.`;pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
+   const restanteMs=10000-(Date.now()-inicioTransicao);if(restanteMs>0)await new Promise(r=>setTimeout(r,restanteMs));
    location.href=u.toString();};
   if(sentSistema&&ops.includes(sentSistema)){
    if(confirmarSessaoSalva){cpfMascaradoAtual(vinculos).then(m=>mostrarConfirmacao(nomeUsuario,m,()=>entrar(sentSistema)));return;}
