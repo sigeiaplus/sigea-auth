@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIGEIA — Selecione o portal de acesso</title>
+<title>Acessar · SIGEIA+</title>
 <link rel="icon" type="image/png" href="./favicon.png">
 <link rel="stylesheet" href="./style.css"></head>
 <body>
@@ -62,7 +62,7 @@ const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','pr
 const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidege.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
 const NOMES={'SIDED':'SIDEGE','SIREDE+':'SIREDE'};const nomeExibido=s=>NOMES[s]||s;
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
-const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentParam=new URLSearchParams(location.search).get('sent');const sentSistema=SENT[sentParam]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`SIGEIA+ — Acessar o ${nomeExibido(sentSistema)}`;}
+const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentParam=new URLSearchParams(location.search).get('sent');const sentSistema=SENT[sentParam]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`Acessar o ${nomeExibido(sentSistema)}`;}
 const LOGOS={'SIREDE+':'https://sirede.vercel.app/logo.svg','SIDED':'https://sidege.vercel.app/sided_logo.png','SIALUNO':'https://sialuno.vercel.app/sialuno_logo.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 
