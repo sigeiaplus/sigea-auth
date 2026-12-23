@@ -112,6 +112,9 @@ async function selecao(confirmarSessaoSalva=false){
  function portais(perfis,escolaId){
   const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];if(ops.includes('SIDED'))ops.push('SIGEIA Avaliações');
   const entrar=async s=>{const inicioTransicao=Date.now();aplicarMarca(s);mostrarCarregandoDestino(s);const u=new URL(URLS[s]);preaquecerDestino(u.origin);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);
+   // Espera de 10s só no auth: aguarda quase tudo antes de gerar o código
+   // de uso único, pra ele nascer fresco e o total ficar perto dos 10s.
+   const esperaAntesMs=8500-(Date.now()-inicioTransicao);if(esperaAntesMs>0)await new Promise(r=>setTimeout(r,esperaAntesMs));
    if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:s,escola_id:escolaId}});if(error||!data?.codigo){loading(false);$('confirm-view').hidden=true;$('portal-view').hidden=false;pm.textContent=`Não foi possível abrir o ${nomeExibido(s)}. Tente novamente.`;pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
    const restanteMs=10000-(Date.now()-inicioTransicao);if(restanteMs>0)await new Promise(r=>setTimeout(r,restanteMs));
    location.href=u.toString();};
