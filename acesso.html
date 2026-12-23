@@ -64,6 +64,7 @@ $('toggle').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'pass
 const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/[0-9]/.test(v),sym:v=>/[#\-@!&*]/.test(v)};
 $('pw').oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.classList.toggle('ok',regras[li.dataset.r]($('pw').value)));
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
+const SISTEMA_DO_PORTAL={'sirede':'SIREDE+','sided':'SIDED','sialuno':'SIALUNO','avaliacoes':'SIGEIA Avaliações'};
 const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidege.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
 const NOMES={'SIDED':'SIDEGE','SIREDE+':'SIREDE'};const nomeExibido=s=>NOMES[s]||s;
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
@@ -110,7 +111,7 @@ async function selecao(confirmarSessaoSalva=false){
  const escolaIds=[...new Set(data.map(p=>p.escola_id).filter(Boolean))];
  const nomes={};(vinculos.escolas||[]).forEach(e=>nomes[e.id]=e.nome);
  function portais(perfis,escolaId){
-  const ops=[...new Set(perfis.map(p=>SISTEMAS[p.papel]).filter(Boolean))];if(ops.includes('SIDED'))ops.push('SIGEIA Avaliações');
+  const ops=[...new Set(perfis.map(p=>SISTEMA_DO_PORTAL[p.portal]||SISTEMAS[p.papel]).filter(Boolean))];if(ops.includes('SIDED')&&!ops.includes('SIGEIA Avaliações'))ops.push('SIGEIA Avaliações');
   const entrar=async s=>{const inicioTransicao=Date.now();aplicarMarca(s);mostrarCarregandoDestino(s);const u=new URL(URLS[s]);preaquecerDestino(u.origin);if(escolaId)u.searchParams.set('escola_id',escolaId);u.searchParams.set('sistema',s);
    // Espera de 10s só no auth: aguarda quase tudo antes de gerar o código
    // de uso único, pra ele nascer fresco e o total ficar perto dos 10s.
@@ -129,7 +130,7 @@ async function selecao(confirmarSessaoSalva=false){
  }
  if(escolaIds.length>1){
   box.innerHTML='<h2 class="selection-title">Selecione a escola</h2>'+escolaIds.map(id=>`<button type="button" class="portal-option" data-e="${id}"><strong>${nomes[id]||'Escola'}</strong></button>`).join('');
-  box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>portais(data.filter(p=>p.escola_id===b.dataset.e),b.dataset.e));
+  box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>portais(data.filter(p=>p.escola_id===b.dataset.e||!p.escola_id),b.dataset.e));
  } else portais(data,escolaIds[0]||null);
 }
 $('f').onsubmit=async e=>{e.preventDefault();if(etapa===1){avancar();return;}showMsg('');
