@@ -51,7 +51,7 @@ const cpfMascaradoValido=v=>/^\*\*\*\.\d{3}\.\d{3}-\*\*$/.test(String(v??''));
 const salvarCpfMascarado=cpf=>{try{localStorage.setItem(CPF_MASCARADO_KEY,mascararCPF(cpf));}catch{}};
 const cpfMascaradoSalvo=()=>{try{const v=localStorage.getItem(CPF_MASCARADO_KEY);return cpfMascaradoValido(v)?v:null;}catch{return null;}};
 const marcarInicioSessao=()=>{try{localStorage.setItem(SESSAO_INICIO_KEY,String(Date.now()));}catch{}};
-async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut();return false;}return true;}
+async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});return false;}return true;}
 
 const loading=v=>{$('loading').hidden=!v;if(!v){const lt=$('loading-text');if(lt)lt.textContent='Carregando…';const ll=$('loading-logo');if(ll)ll.hidden=true;}};
 function aplicarMarca(s){if(!s||!LOGOS[s])return;const img=$('brand-logo'),nome=$('brand-name');if(img){img.onerror=()=>{img.onerror=null;img.src='./logo.png';};img.src=LOGOS[s];img.alt=nomeExibido(s);}if(nome)nome.textContent=nomeExibido(s);}
@@ -85,7 +85,7 @@ async function cpfMascaradoAtual(vinculos){
  }catch{}
  return '***.***.***-**';
 }
-async function trocarConta(){loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut();location.href='./acesso.html'+(sentParam?`?sent=${encodeURIComponent(sentParam)}`:'');}
+async function trocarConta(){loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});location.href='./acesso.html'+(sentParam?`?sent=${encodeURIComponent(sentParam)}`:'');}
 function mostrarConfirmacao(nome,cpfMascarado,continuar){
  $('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=false;
  aplicarMarca(sentSistema);
@@ -140,6 +140,6 @@ $('f').onsubmit=async e=>{e.preventDefault();if(etapa===1){avancar();return;}sho
  if(error){loading(false);showMsg('CPF ou senha incorretos.');return;}
  marcarInicioSessao();salvarCpfMascarado(cpf);selecao();};
 $('forgot').onclick=()=>{$('forgot-msg').hidden=false;};
-$('logout').onclick=async()=>{loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut();location.href='./index.html';};
+$('logout').onclick=async()=>{loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});location.href='./index.html';};
 (async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))selecao(true);else{loading(false);if(session)showMsg('Sua sessão expirou após 24 horas. Entre novamente.');}})();
 </script></body></html>
