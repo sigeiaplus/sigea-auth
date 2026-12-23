@@ -43,12 +43,14 @@ Deno.serve(async(req)=>{
   if(!usuario?.login)return json({erro:"usuário legado não encontrado"},403);
   usuario.escola_id=h.escola_id||usuario.escola_id;
   usuario.role=perfil.papel;usuario.escolaId=usuario.escola_id;usuario.sistema=h.sistema;
-  let tokenHash=null;
-  const email=usuario.email||(await admin.auth.admin.getUserById(h.auth_uid)).data.user?.email;
-  if(email){
-   const {data:link}=await admin.auth.admin.generateLink({type:"magiclink",email});
-   tokenHash=link?.properties?.hashed_token||null;
-  }
+  // Sessão só nasce do e-mail da conta Auth. O e-mail do cadastro antigo
+  // (users/professores) pode ser outro e o link falhava em silêncio,
+  // deixando a tela "logada" sem sessão para salvar.
+  const email=(await admin.auth.admin.getUserById(h.auth_uid)).data.user?.email;
+  if(!email)return json({erro:"conta sem e-mail de acesso. Procure a secretaria."},403);
+  const {data:link,error:linkErr}=await admin.auth.admin.generateLink({type:"magiclink",email});
+  const tokenHash=link?.properties?.hashed_token||null;
+  if(linkErr||!tokenHash)return json({erro:"não foi possível estabelecer a sessão. Entre de novo pelo SIGEIA-AUTH."},500);
   return json({usuario,escola_id:h.escola_id,token_hash:tokenHash});
  }
  return json({erro:"ação inválida"},400);

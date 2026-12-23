@@ -42,7 +42,7 @@
 </section><p class="auth-footer">SIGEIA+ · Sistema Integrado de Gestão Educacional e Administrativa</p></main>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU");
+const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU",{auth:{persistSession:true,storage:window.localStorage,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 const SESSAO_MAX_MS=24*60*60*1000,SESSAO_INICIO_KEY='sigeia_sessao_inicio',CPF_MASCARADO_KEY='sigeia_cpf_mascarado';
 const mascararCPF=v=>{const d=String(v??'').replace(/\D/g,'');return d.length===11?`***.${d.slice(3,6)}.${d.slice(6,9)}-**`:'***.***.***-**';};
@@ -67,7 +67,7 @@ const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','pr
 const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidege.vercel.app','SIALUNO':'https://sialuno.vercel.app','SIGEIA Avaliações':'https://sigeiavaliacoes.vercel.app'};
 const NOMES={'SIDED':'SIDEGE','SIREDE+':'SIREDE'};const nomeExibido=s=>NOMES[s]||s;
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
-const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentParam=new URLSearchParams(location.search).get('sent');const sentSistema=SENT[sentParam]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`Acessar o ${nomeExibido(sentSistema)}`;}
+const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentParam=new URLSearchParams(location.search).get('sent');const renovarSessao=new URLSearchParams(location.search).get('renovar')==='1';const sentSistema=SENT[sentParam]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`Acessar o ${nomeExibido(sentSistema)}`;}
 const LOGOS={'SIREDE+':'./logo-sirede.svg','SIDED':'./logo-sidege.png','SIALUNO':'./logo-sialuno.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
 if(sentSistema){aplicarMarca(sentSistema);if(URLS[sentSistema])preaquecerDestino(new URL(URLS[sentSistema]).origin);}
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
@@ -119,7 +119,7 @@ async function selecao(confirmarSessaoSalva=false){
    const restanteMs=10000-(Date.now()-inicioTransicao);if(restanteMs>0)await new Promise(r=>setTimeout(r,restanteMs));
    location.href=u.toString();};
   if(sentSistema&&ops.includes(sentSistema)){
-   if(confirmarSessaoSalva){cpfMascaradoAtual(vinculos).then(m=>mostrarConfirmacao(nomeUsuario,m,()=>entrar(sentSistema)));return;}
+   if(confirmarSessaoSalva&&!renovarSessao){cpfMascaradoAtual(vinculos).then(m=>mostrarConfirmacao(nomeUsuario,m,()=>entrar(sentSistema)));return;}
    entrar(sentSistema);return;
   }
   if(sentSistema){pm.textContent=`Seu acesso não inclui o ${nomeExibido(sentSistema)}. Selecione um portal disponível.`;pm.hidden=false;}
