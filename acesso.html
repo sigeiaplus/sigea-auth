@@ -53,6 +53,9 @@ const cpfMascaradoSalvo=()=>{try{const v=localStorage.getItem(CPF_MASCARADO_KEY)
 const marcarInicioSessao=()=>{try{localStorage.setItem(SESSAO_INICIO_KEY,String(Date.now()));}catch{}};
 async function sessaoDentroDoPrazo(session){if(!session)return false;let inicio=0;try{inicio=Number(localStorage.getItem(SESSAO_INICIO_KEY)||0);}catch{}if(!inicio||Date.now()-inicio>=SESSAO_MAX_MS){try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});return false;}return true;}
 
+const comTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg)),ms))]);
+async function invocar(nome,body){try{return await comTimeout(supabase.functions.invoke(nome,body?{body}:undefined),15000,'tempo esgotado');}catch(e){return{data:null,error:e};}}
+async function erroFuncao(error,padrao){try{const b=await error?.context?.clone?.().json();if(b?.erro)return b.erro;}catch{}return error?.message==='tempo esgotado'?'O servidor demorou para responder. Tente novamente.':padrao;}
 const loading=v=>{$('loading').hidden=!v;if(!v){const lt=$('loading-text');if(lt)lt.textContent='Carregando…';const ll=$('loading-logo');if(ll)ll.hidden=true;}};
 function aplicarMarca(s){if(!s||!LOGOS[s])return;const img=$('brand-logo'),nome=$('brand-name');if(img){img.onerror=()=>{img.onerror=null;img.src='./logo.png';};img.src=LOGOS[s];img.alt=nomeExibido(s);}if(nome)nome.textContent=nomeExibido(s);}
 function mostrarCarregandoDestino(s){const ll=$('loading-logo'),lt=$('loading-text');if(ll&&LOGOS[s]){ll.onerror=()=>{ll.onerror=null;ll.src='./logo.png';};ll.src=LOGOS[s];ll.alt=`Logo ${nomeExibido(s)}`;ll.hidden=false;}if(lt)lt.textContent=`Acessando o ${nomeExibido(s)}…`;$('loading').hidden=false;}
@@ -100,14 +103,14 @@ function mostrarConfirmacao(nome,cpfMascarado,continuar){
 }
 async function selecao(confirmarSessaoSalva=false){
  loading(true);
- const {data:vinculos,error}=await supabase.functions.invoke('meus-vinculos');
+ const {data:vinculos,error}=await invocar('meus-vinculos');
  loading(false);
  $('login-view').hidden=true;$('confirm-view').hidden=true;$('portal-view').hidden=false;
  const box=$('selecao'),pm=$('portal-msg');
- if(error){pm.textContent='Não foi possível verificar seu acesso. Tente novamente.';pm.hidden=false;return;}
+ if(error){pm.textContent=await erroFuncao(error,'Não foi possível verificar seu acesso. Tente novamente.');pm.hidden=false;return;}
  const nomeUsuario=vinculos?.nome||'';$('ola').textContent=nomeUsuario?`Olá, ${nomeUsuario}`:'Olá';
  const data=vinculos?.perfis||[];
- if(!data.length){pm.textContent='Nenhum vínculo ativo. Procure a secretaria.';pm.hidden=false;return;}
+ if(!data.length){pm.textContent='Nenhum vínculo ativo de professor/escola. Procure a secretaria para vincular seu usuário.';pm.hidden=false;return;}
  const escolaIds=[...new Set(data.map(p=>p.escola_id).filter(Boolean))];
  const nomes={};(vinculos.escolas||[]).forEach(e=>nomes[e.id]=e.nome);
  function portais(perfis,escolaId){
@@ -116,7 +119,7 @@ async function selecao(confirmarSessaoSalva=false){
    // Espera de 10s só no auth: aguarda quase tudo antes de gerar o código
    // de uso único, pra ele nascer fresco e o total ficar perto dos 10s.
    const esperaAntesMs=8500-(Date.now()-inicioTransicao);if(esperaAntesMs>0)await new Promise(r=>setTimeout(r,esperaAntesMs));
-   if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await supabase.functions.invoke('handoff-sessao',{body:{acao:'criar',sistema:s,escola_id:escolaId}});if(error||!data?.codigo){loading(false);$('confirm-view').hidden=true;$('portal-view').hidden=false;pm.textContent=`Não foi possível abrir o ${nomeExibido(s)}. Tente novamente.`;pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
+   if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await invocar('handoff-sessao',{acao:'criar',sistema:s,escola_id:escolaId});if(error||!data?.codigo){loading(false);$('confirm-view').hidden=true;$('portal-view').hidden=false;pm.textContent=await erroFuncao(error,`Não foi possível abrir o ${nomeExibido(s)}. Confira seu vínculo com a escola e tente novamente.`);pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
    const restanteMs=10000-(Date.now()-inicioTransicao);if(restanteMs>0)await new Promise(r=>setTimeout(r,restanteMs));
    location.href=u.toString();};
   if(sentSistema&&ops.includes(sentSistema)){
