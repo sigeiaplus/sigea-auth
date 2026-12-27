@@ -116,7 +116,38 @@ Deno.serve(async (req) => {
           .select("id,login,role,nome,email,escola_id").eq("id", escolhido.user_id).maybeSingle();
         usuario = data;
       }
-      if (!usuario && escolhido.professor_id) {
+      // SIDEGE procura o professor pelo id_login antigo (ex.: art01),
+      // mas o login novo em users é o CPF. Sem ligar os dois, a sessão
+      // nasce e o SIDEGE não encontra o professor e volta pra landing.
+      if (h.sistema === "SIDED" || h.sistema === "SIGEIA Avaliações") {
+        let professorId = escolhido.professor_id || null;
+        if (!professorId && escolhido.user_id) {
+          const { data: acesso } = await admin.from("usuarios_acesso")
+            .select("servidor_id").eq("user_id", escolhido.user_id)
+            .eq("escola_id", h.escola_id).maybeSingle();
+          if (acesso?.servidor_id) {
+            const { data: servidor } = await admin.from("servidores")
+              .select("professor_legado_id").eq("id", acesso.servidor_id).maybeSingle();
+            professorId = servidor?.professor_legado_id || null;
+          }
+          if (professorId) {
+            await admin.from("perfil_usuario").update({ professor_id: professorId })
+              .eq("id", escolhido.id);
+          }
+        }
+        if (!professorId) return json({
+          erro: "Seu acesso de professor ainda não está ligado ao cadastro de professor da escola. Procure a secretaria para vincular em Servidores/Usuários.",
+        }, 403);
+        const { data: prof } = await admin.from("professores")
+          .select("id,id_login,nome,escola_id").eq("id", professorId).maybeSingle();
+        if (!prof?.id_login) return json({
+          erro: "Cadastro de professor não encontrado para este acesso. Procure a secretaria.",
+        }, 403);
+        usuario = { ...(usuario ?? {}), id: usuario?.id ?? prof.id,
+          professor_id: prof.id, login: prof.id_login, role: papel,
+          nome: usuario?.nome ?? prof.nome, email: usuario?.email ?? null,
+          escola_id: h.escola_id || prof.escola_id };
+      } else if (!usuario && escolhido.professor_id) {
         const { data: p } = await admin.from("professores")
           .select("id,id_login,nome,escola_id").eq("id", escolhido.professor_id).maybeSingle();
         if (p) usuario = { id: p.id, login: p.id_login, role: papel, nome: p.nome,
