@@ -26,6 +26,18 @@
 <div class="form-links"><button type="button" id="forgot" class="link-button">Esqueci minha senha</button></div>
 <p id="forgot-msg" class="forgot-notice" hidden>Entre em contato com a secretaria escolar para redefinir a sua senha</p></div>
 </form></div>
+<div id="config-view" hidden>
+<h1 class="auth-title">Recuperação de senha</h1>
+<p class="auth-subtitle">Primeiro acesso após a atualização: configure as respostas para recuperar sua senha se esquecer. Você vai escrever as mesmas respostas, sem opções.</p>
+<form id="config-form" class="auth-form" novalidate autocomplete="off">
+<div class="field"><label for="cfg-endereco">Endereço onde você mora</label><input id="cfg-endereco" placeholder="Rua, número e bairro" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-conjuge">Nome do cônjuge</label><input id="cfg-conjuge" placeholder="Se não tiver, escreva NÃO TENHO CÔNJUGE" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-pergunta">Sua pergunta de recuperação</label><input id="cfg-pergunta" placeholder="Ex.: Qual o nome do meu primeiro animal?" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-resposta">Resposta da pergunta</label><input id="cfg-resposta" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-resposta2">Repita a resposta</label><input id="cfg-resposta2" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<p id="config-msg" class="form-status" role="alert" hidden></p>
+<button id="config-submit" class="btn-primary" type="submit"><span>SALVAR E CONTINUAR</span></button>
+</form></div>
 <div id="portal-view" hidden>
 <h1 id="ola" class="auth-title portal-greeting">Olá</h1>
 <p class="auth-subtitle">Selecione o portal de acesso</p>
@@ -101,7 +113,32 @@ function mostrarConfirmacao(nome,cpfMascarado,continuar){
  $('confirm-switch').onclick=trocarConta;
  setTimeout(()=>btn.focus(),60);
 }
+let recuperacaoVerificada=false;
+async function garantirConfiguracaoRecuperacao(){
+ if(recuperacaoVerificada)return true;
+ loading(true);
+ const {data,error}=await invocar('recuperacao-senha',{acao:'status'});
+ loading(false);
+ if(error){$('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=true;$('config-view').hidden=false;const m=$('config-msg');m.textContent=await erroFuncao(error,'Não foi possível verificar a recuperação de senha. Tente salvar novamente.');m.hidden=false;return false;}
+ if(data?.configurado){recuperacaoVerificada=true;return true;}
+ $('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=true;$('config-view').hidden=false;
+ setTimeout(()=>$('cfg-endereco').focus(),60);
+ return false;
+}
+$('config-form').onsubmit=async e=>{e.preventDefault();const m=$('config-msg');m.hidden=true;
+ const endereco=$('cfg-endereco').value.trim(),conjuge=$('cfg-conjuge').value.trim(),pergunta=$('cfg-pergunta').value.trim(),resposta=$('cfg-resposta').value.trim();
+ if(endereco.length<8){m.textContent='Escreva o endereço onde você mora, com rua e número.';m.hidden=false;return;}
+ if(conjuge.length<3){m.textContent='Escreva o nome do cônjuge ou NÃO TENHO CÔNJUGE.';m.hidden=false;return;}
+ if(pergunta.length<8){m.textContent='Escreva uma pergunta curta de recuperação.';m.hidden=false;return;}
+ if(resposta.length<2){m.textContent='Escreva a resposta da sua pergunta.';m.hidden=false;return;}
+ if(resposta!==$('cfg-resposta2').value.trim()){m.textContent='A confirmação está diferente da resposta.';m.hidden=false;return;}
+ $('config-submit').disabled=true;loading(true);
+ const {data,error}=await invocar('recuperacao-senha',{acao:'configurar',endereco,conjuge,pergunta,resposta});
+ loading(false);$('config-submit').disabled=false;
+ if(error||!data?.ok){m.textContent=await erroFuncao(error,'Não foi possível salvar agora. Tente novamente.');m.hidden=false;return;}
+ recuperacaoVerificada=true;$('config-view').hidden=true;selecao();};
 async function selecao(confirmarSessaoSalva=false){
+ if(!(await garantirConfiguracaoRecuperacao()))return;
  loading(true);
  const {data:vinculos,error}=await invocar('meus-vinculos');
  loading(false);
@@ -146,7 +183,7 @@ $('f').onsubmit=async e=>{e.preventDefault();if(etapa===1){avancar();return;}sho
  $('submit').disabled=false;$('spinner').hidden=true;
  if(error){loading(false);showMsg('CPF ou senha incorretos.');return;}
  marcarInicioSessao();salvarCpfMascarado(cpf);selecao();};
-$('forgot').onclick=()=>{$('forgot-msg').hidden=false;};
+$('forgot').onclick=()=>{const cpf=$('id').value.replace(/\D/g,'');location.href='./recuperacao.html'+(cpf.length===11?`?cpf=${cpf}`:'');};
 $('logout').onclick=async()=>{loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});location.href='./index.html';};
 (async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))selecao(true);else{loading(false);if(session)showMsg('Sua sessão expirou após 24 horas. Entre novamente.');}})();
 </script></body></html>

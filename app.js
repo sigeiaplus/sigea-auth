@@ -51,7 +51,7 @@ $('login-form')?.addEventListener('submit',async e=>{
   location.href='./acesso.html'+location.search;
 });
 
-$('forgot-password-link')?.addEventListener('click',e=>{e.preventDefault();$('forgot-modal').hidden=false;});
+$('forgot-password-link')?.addEventListener('click',e=>{e.preventDefault();const cpf=cpfDigitos($('login-identifier').value);location.href='./recuperacao.html'+(cpf.length===11?`?cpf=${cpf}`:'');});
 $('forgot-close')?.addEventListener('click',()=>$('forgot-modal').hidden=true);
 $('forgot-back-to-login')?.addEventListener('click',()=>$('forgot-modal').hidden=true);
 (async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))location.href='./acesso.html'+location.search;})();

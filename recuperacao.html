@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recuperar senha · SIGEIA+</title>
+  <meta name="description" content="Recuperação de senha do SIGEIA por questionário." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="loading" class="loading-overlay" role="status" aria-live="polite" hidden><div class="loading-box"><span class="loading-spinner"></span><p>Carregando…</p></div></div>
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="titulo">
+      <div class="brand">
+        <img class="brand-mark" src="./logo.png" alt="SIGEIA+" width="44" height="44" />
+        <span class="brand-name">SIGEIA+</span>
+      </div>
+      <h1 id="titulo" class="auth-title">Recuperar senha</h1>
+      <p class="auth-subtitle">Preencha escrevendo. Sem opções para escolher.</p>
+      <p id="msg" class="form-status" role="alert" hidden></p>
+
+      <form id="etapa-identidade" class="auth-form" novalidate autocomplete="off">
+        <div class="field"><label for="cpf">CPF</label>
+          <input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off" data-lpignore="true" data-1p-ignore /></div>
+        <div class="field"><label for="nome">Nome completo</label>
+          <input id="nome" autocomplete="off" data-lpignore="true" data-1p-ignore /></div>
+        <div class="field"><label for="nascimento">Data de nascimento</label>
+          <input id="nascimento" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" data-lpignore="true" data-1p-ignore /></div>
+        <button type="submit" id="btn-iniciar" class="btn-primary"><span>CONTINUAR</span></button>
+      </form>
+
+      <form id="etapa-questionario" class="auth-form" novalidate autocomplete="off" hidden>
+        <p class="auth-hint">Responda escrevendo, do mesmo jeito que você configurou no primeiro acesso. Errar 2 vezes bloqueia o login por 30 minutos.</p>
+        <div id="campos-questionario"></div>
+        <button type="submit" id="btn-confirmar" class="btn-primary"><span>CONFIRMAR RESPOSTAS</span></button>
+      </form>
+
+      <form id="etapa-senha" class="auth-form" novalidate autocomplete="off" hidden>
+        <div class="field"><label for="nova-senha">Nova senha</label>
+          <div class="input-with-icon password-wrap">
+            <input id="nova-senha" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore />
+            <button type="button" id="ver-senha" class="toggle-password" aria-label="Mostrar senha">👁</button>
+          </div>
+          <p class="auth-hint" id="regras-senha">Pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo (# - @ ! &amp; *).</p></div>
+        <div class="field"><label for="confirma-senha">Repita a nova senha</label>
+          <input id="confirma-senha" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore /></div>
+        <button type="submit" id="btn-senha" class="btn-primary"><span>CRIAR NOVA SENHA</span></button>
+      </form>
+
+      <div id="sucesso" hidden>
+        <p class="form-status is-success">Senha criada. Agora entre com seu CPF e a nova senha.</p>
+        <a class="btn-primary" href="./acesso.html" style="text-decoration:none"><span>IR PARA O LOGIN</span></a>
+      </div>
+
+      <p class="auth-hint" style="margin-top:18px">Sem o questionário configurado, procure a secretaria da escola: ela gera um link de redefinição para você.</p>
+      <div class="form-links"><a class="link-button" href="./acesso.html" style="text-decoration:none">Voltar para o login</a></div>
+    </section>
+    <p class="auth-footer">SIGEIA+ · Sistema Integrado de Gestão Educacional e Administrativa</p>
+  </main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase = createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU",{auth:{persistSession:true,storage:window.localStorage,autoRefreshToken:true,detectSessionInUrl:false}});
+const $ = id => document.getElementById(id);
+const loading = v => { $('loading').hidden = !v; };
+const msg = (t, ok=false) => { const m=$('msg'); m.textContent=t||''; m.hidden=!t; m.classList.toggle('is-success',ok); };
+const digitos = v => String(v??'').replace(/\D/g,'');
+const maskCPF = v => { const d=digitos(v).slice(0,11); return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); };
+const maskData = v => { const d=digitos(v).slice(0,8); return d.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})(\d)/,'$1/$2'); };
+$('cpf').addEventListener('input',e=>e.target.value=maskCPF(e.target.value));
+$('nascimento').addEventListener('input',e=>e.target.value=maskData(e.target.value));
+const cpfParam = new URLSearchParams(location.search).get('cpf');
+if (cpfParam) $('cpf').value = maskCPF(cpfParam);
+async function invocar(body){
+  try{
+    const {data,error} = await supabase.functions.invoke('recuperacao-senha',{body});
+    if(error){ let b=null; try{ b=await error.context?.clone?.().json(); }catch{} return {data:b,error}; }
+    return {data,error:null};
+  }catch(e){ return {data:null,error:e}; }
+}
+let desafio=null, verificacao=null, pergunta='';
+const ROTULOS={
+  endereco:{rotulo:'Endereço onde você mora',dica:'Rua, número e bairro, como você configurou.'},
+  conjuge:{rotulo:'Nome do cônjuge',dica:'Se não tiver, escreva NÃO TENHO CÔNJUGE.'},
+  resposta:{rotulo:'',dica:'Resposta da pergunta que você criou no primeiro acesso.'},
+};
+function montarQuestionario(ordem){
+  const valores={};
+  document.querySelectorAll('#campos-questionario input').forEach(i=>valores[i.dataset.campo]=i.value);
+  $('campos-questionario').innerHTML=(ordem||['endereco','conjuge','resposta']).map(campo=>{
+    const rotulo=campo==='resposta'?pergunta:ROTULOS[campo].rotulo;
+    return `<div class="field" style="margin-bottom:14px"><label for="q-${campo}">${rotulo.replace(/</g,'&lt;')}</label>`+
+      `<input id="q-${campo}" data-campo="${campo}" autocomplete="off" data-lpignore="true" data-1p-ignore />`+
+      `<p class="auth-hint" style="text-align:left">${ROTULOS[campo].dica}</p></div>`;
+  }).join('');
+  document.querySelectorAll('#campos-questionario input').forEach(i=>{ i.value=valores[i.dataset.campo]||''; });
+}
+$('etapa-identidade').addEventListener('submit',async e=>{
+  e.preventDefault(); msg('');
+  const cpf=digitos($('cpf').value), nome=$('nome').value.trim();
+  const nasc=digitos($('nascimento').value);
+  if(cpf.length!==11){msg('Informe um CPF válido.');return;}
+  if(nome.split(/\s+/).filter(Boolean).length<2){msg('Escreva seu nome completo.');return;}
+  if(nasc.length!==8){msg('Escreva a data de nascimento em DD/MM/AAAA.');return;}
+  const dataNascimento=`${nasc.slice(4)}-${nasc.slice(2,4)}-${nasc.slice(0,2)}`;
+  $('btn-iniciar').disabled=true; loading(true);
+  const {data,error}=await invocar({acao:'iniciar',cpf,nome,dataNascimento});
+  loading(false); $('btn-iniciar').disabled=false;
+  if(error||!data?.desafio){ msg(data?.erro||'Não foi possível confirmar. Confira os dados e tente novamente.'); return; }
+  desafio=data.desafio; pergunta=data.pergunta||'Sua pergunta de recuperação';
+  montarQuestionario(data.ordem);
+  $('etapa-identidade').hidden=true; $('etapa-questionario').hidden=false;
+  document.querySelector('#campos-questionario input')?.focus();
+});
+$('etapa-questionario').addEventListener('submit',async e=>{
+  e.preventDefault(); msg('');
+  const respostas={};
+  document.querySelectorAll('#campos-questionario input').forEach(i=>respostas[i.dataset.campo]=i.value.trim());
+  if(Object.values(respostas).some(v=>!v)){msg('Responda todas as perguntas escrevendo.');return;}
+  $('btn-confirmar').disabled=true; loading(true);
+  const {data,error}=await invocar({acao:'confirmar',cpf:digitos($('cpf').value),desafio,...respostas});
+  loading(false); $('btn-confirmar').disabled=false;
+  if(error||!data?.verificacao){
+    msg(data?.erro||'Não foi possível confirmar. Confira os dados e tente novamente.');
+    if(data?.ordem) montarQuestionario(data.ordem); // perguntas embaralham ao errar
+    if(data?.bloqueado){ $('etapa-questionario').hidden=true; $('etapa-identidade').hidden=false; }
+    return;
+  }
+  verificacao=data.verificacao;
+  $('etapa-questionario').hidden=true; $('etapa-senha').hidden=false;
+  $('nova-senha').focus();
+});
+$('ver-senha').addEventListener('click',()=>{const p=$('nova-senha');p.type=p.type==='password'?'text':'password';});
+function faltasSenha(s){
+  const f=[];
+  if(s.length<8)f.push('pelo menos 8 caracteres');
+  if(!/[A-Z]/.test(s))f.push('uma letra maiúscula');
+  if(!/[a-z]/.test(s))f.push('uma letra minúscula');
+  if(!/\d/.test(s))f.push('um número');
+  if(!/[#\-@!&*]/.test(s))f.push('um símbolo (# - @ ! & *)');
+  return f;
+}
+$('nova-senha').addEventListener('input',()=>{
+  const f=faltasSenha($('nova-senha').value);
+  $('regras-senha').textContent=f.length?`Falta na senha: ${f.join(', ')}.`:'Senha dentro das regras.';
+});
+$('etapa-senha').addEventListener('submit',async e=>{
+  e.preventDefault(); msg('');
+  const senha=$('nova-senha').value;
+  const f=faltasSenha(senha);
+  if(f.length){msg(`Falta na senha: ${f.join(', ')}.`);return;}
+  if(senha!==$('confirma-senha').value){msg('A confirmação está diferente da nova senha.');return;}
+  $('btn-senha').disabled=true; loading(true);
+  const {data,error}=await invocar({acao:'definir_senha',cpf:digitos($('cpf').value),verificacao,senha});
+  loading(false); $('btn-senha').disabled=false;
+  if(error||!data?.ok){msg(data?.erro||'Não foi possível criar a senha agora. Tente novamente.');return;}
+  $('etapa-senha').hidden=true; $('sucesso').hidden=false; msg('');
+});
+</script>
+</body>
+</html>
