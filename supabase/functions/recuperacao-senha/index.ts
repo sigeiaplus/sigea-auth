@@ -299,7 +299,26 @@ Deno.serve(async (req) => {
     }
     if (!authUid) return json({ erro: ERRO_SECRETARIA, nao_configurado: true }, 400);
     const { error } = await admin.auth.admin.updateUserById(authUid, { password: senha });
-    if (error) return json({ erro: "Não foi possível criar a senha agora. Tente novamente." }, 400);
+    if (error) {
+      console.error("recuperacao definir_senha: updateUserById falhou",
+        (error as any)?.code ?? "", texto((error as any)?.message));
+      const msg = texto((error as any)?.message).toLowerCase();
+      const especifico = /duplicate|users_email_partial_key|23505|already.*(regist|exist)/.test(msg)
+        ? "O e-mail cadastrado já está em outra conta de acesso. A senha não foi alterada; procure a secretaria para conferir o cadastro."
+        : /weak|password.*(short|length|character)/.test(msg)
+        ? "A senha não atende às regras: pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo (# - @ ! & *)."
+        : "Não foi possível criar a senha agora. Tente novamente; se continuar, procure a secretaria.";
+      return json({ erro: especifico }, 400);
+    }
+    // Repara users.email para o e-mail real da conta vinculada
+    // (pode ser o identificador interno invisível), para o login
+    // por CPF resolver para esta conta.
+    const { data: contaAtual } = await admin.auth.admin.getUserById(authUid);
+    const emailConta = texto(contaAtual?.user?.email).toLowerCase();
+    if (emailConta) {
+      await admin.from("users").update({ email: emailConta })
+        .eq("id", questionario.user_id).neq("email", emailConta);
+    }
     await admin.from("recuperacao_senha_questionario").update({
       tentativas: 0, bloqueado_ate: null,
       verificacao_hash: null, verificacao_expira_em: null,
