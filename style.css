@@ -67,15 +67,17 @@ body {
 
 .auth-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
+  justify-content: flex-start;
+  padding: 24px 24px calc(20px + env(safe-area-inset-bottom));
   gap: 20px;
 }
 
 .auth-card {
+  margin-top: auto;
   position: relative;
   width: 100%;
   max-width: 400px;
@@ -116,10 +118,14 @@ body {
 }
 
 .auth-footer {
+  width: 100%;
+  max-width: 400px;
+  margin-top: auto;
   font-size: 12.5px;
+  line-height: 1.45;
   color: var(--color-text-subtle);
   text-align: center;
-  margin: 0;
+  text-wrap: balance;
 }
 
 /* =========================
