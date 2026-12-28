@@ -28,11 +28,15 @@
 </form></div>
 <div id="config-view" hidden>
 <h1 class="auth-title">Recuperação de senha</h1>
-<p class="auth-subtitle">Primeiro acesso após a atualização: configure as respostas para recuperar sua senha se esquecer. Você vai escrever as mesmas respostas, sem opções.</p>
+<p class="auth-subtitle">Primeiro acesso: configure as respostas para recuperar sua senha se esquecer. Você vai escrever as mesmas respostas, sem opções.</p>
 <form id="config-form" class="auth-form" novalidate autocomplete="off">
-<div class="field"><label for="cfg-endereco">Endereço onde você mora</label><input id="cfg-endereco" placeholder="Rua, número e bairro" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
-<div class="field"><label for="cfg-conjuge">Nome do cônjuge</label><input id="cfg-conjuge" placeholder="Se não tiver, escreva NÃO TENHO CÔNJUGE" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
-<div class="field"><label for="cfg-pergunta">Sua pergunta de recuperação</label><input id="cfg-pergunta" placeholder="Ex.: Qual o nome do meu primeiro animal?" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-cep">CEP onde você mora</label><input id="cfg-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off" data-lpignore="true" data-1p-ignore><p class="auth-hint" id="cfg-cep-msg" style="text-align:left">Ao completar o CEP, logradouro, bairro, cidade e UF são preenchidos. Confira e complete o número.</p></div>
+<div class="field"><label for="cfg-logradouro">Logradouro</label><input id="cfg-logradouro" placeholder="Rua, avenida…" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-numero">Número</label><input id="cfg-numero" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-bairro">Bairro</label><input id="cfg-bairro" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-cidade">Cidade</label><input id="cfg-cidade" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-uf">UF</label><input id="cfg-uf" maxlength="2" placeholder="MG" autocomplete="off" data-lpignore="true" data-1p-ignore style="text-transform:uppercase"></div>
+<div class="field"><label for="cfg-pergunta">Escolha sua pergunta de recuperação</label><input id="cfg-pergunta" placeholder="Ex.: Qual o nome do meu cônjuge?" autocomplete="off" data-lpignore="true" data-1p-ignore><p class="auth-hint" style="text-align:left">A pergunta é sua: cônjuge, animal, cidade onde nasceu… só você precisa saber a resposta.</p></div>
 <div class="field"><label for="cfg-resposta">Resposta da pergunta</label><input id="cfg-resposta" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
 <div class="field"><label for="cfg-resposta2">Repita a resposta</label><input id="cfg-resposta2" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
 <p id="config-msg" class="form-status" role="alert" hidden></p>
@@ -122,18 +126,24 @@ async function garantirConfiguracaoRecuperacao(){
  if(error){$('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=true;$('config-view').hidden=false;const m=$('config-msg');m.textContent=await erroFuncao(error,'Não foi possível verificar a recuperação de senha. Tente salvar novamente.');m.hidden=false;return false;}
  if(data?.configurado){recuperacaoVerificada=true;return true;}
  $('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=true;$('config-view').hidden=false;
- setTimeout(()=>$('cfg-endereco').focus(),60);
+ setTimeout(()=>$('cfg-cep').focus(),60);
  return false;
 }
+const maskCEP=v=>{const d=v.replace(/\D/g,'').slice(0,8);return d.replace(/(\d{5})(\d)/,'$1-$2');};
+async function localizarCep(cep,preencher,avisar){const d=cep.replace(/\D/g,'');if(d.length!==8)return;avisar('Consultando CEP…');try{const r=await fetch(`https://viacep.com.br/ws/${d}/json/`);const j=await r.json();if(!r.ok||j.erro){avisar('CEP não encontrado. Digite o endereço manualmente.');return;}preencher(j);avisar('Endereço localizado pelo CEP. Confira e complete o número.');}catch{avisar('Não foi possível consultar o CEP. Digite o endereço manualmente.');}}
+$('cfg-cep').addEventListener('input',e=>{e.target.value=maskCEP(e.target.value);if(e.target.value.replace(/\D/g,'').length===8)localizarCep(e.target.value,j=>{$('cfg-logradouro').value=j.logradouro||'';$('cfg-bairro').value=j.bairro||'';$('cfg-cidade').value=j.localidade||'';$('cfg-uf').value=j.uf||'';$('cfg-numero').focus();},t=>$('cfg-cep-msg').textContent=t);});
 $('config-form').onsubmit=async e=>{e.preventDefault();const m=$('config-msg');m.hidden=true;
- const endereco=$('cfg-endereco').value.trim(),conjuge=$('cfg-conjuge').value.trim(),pergunta=$('cfg-pergunta').value.trim(),resposta=$('cfg-resposta').value.trim();
- if(endereco.length<8){m.textContent='Escreva o endereço onde você mora, com rua e número.';m.hidden=false;return;}
- if(conjuge.length<3){m.textContent='Escreva o nome do cônjuge ou NÃO TENHO CÔNJUGE.';m.hidden=false;return;}
+ const endereco={logradouro:$('cfg-logradouro').value.trim(),numero:$('cfg-numero').value.trim(),bairro:$('cfg-bairro').value.trim(),cidade:$('cfg-cidade').value.trim(),uf:$('cfg-uf').value.trim().toUpperCase()},pergunta=$('cfg-pergunta').value.trim(),resposta=$('cfg-resposta').value.trim();
+ if(endereco.logradouro.length<3){m.textContent='Escreva o logradouro onde você mora.';m.hidden=false;return;}
+ if(!endereco.numero){m.textContent='Escreva o número do endereço onde você mora.';m.hidden=false;return;}
+ if(endereco.bairro.length<2){m.textContent='Escreva o bairro onde você mora.';m.hidden=false;return;}
+ if(endereco.cidade.length<2){m.textContent='Escreva a cidade onde você mora.';m.hidden=false;return;}
+ if(!/^[A-Z]{2}$/.test(endereco.uf)){m.textContent='Escreva a UF onde você mora, com 2 letras.';m.hidden=false;return;}
  if(pergunta.length<8){m.textContent='Escreva uma pergunta curta de recuperação.';m.hidden=false;return;}
  if(resposta.length<2){m.textContent='Escreva a resposta da sua pergunta.';m.hidden=false;return;}
  if(resposta!==$('cfg-resposta2').value.trim()){m.textContent='A confirmação está diferente da resposta.';m.hidden=false;return;}
  $('config-submit').disabled=true;loading(true);
- const {data,error}=await invocar('recuperacao-senha',{acao:'configurar',endereco,conjuge,pergunta,resposta});
+ const {data,error}=await invocar('recuperacao-senha',{acao:'configurar',endereco,pergunta,resposta});
  loading(false);$('config-submit').disabled=false;
  if(error||!data?.ok){m.textContent=await erroFuncao(error,'Não foi possível salvar agora. Tente novamente.');m.hidden=false;return;}
  recuperacaoVerificada=true;$('config-view').hidden=true;selecao();};

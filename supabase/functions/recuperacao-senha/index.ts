@@ -1,9 +1,10 @@
 // Edge Function: recuperação de senha por questionário de escrita.
 // Pedido de Henrique em 2026-12-27.
 //
-// Primeiro acesso após a atualização: a pessoa logada configura
-// endereço onde mora, nome do cônjuge e uma pergunta de recuperação
-// com resposta. Só hashes com salt ficam no banco
+// Primeiro acesso: a pessoa logada configura o endereço onde mora
+// em campos (logradouro, número, bairro, cidade e UF) e escolhe a
+// própria pergunta de recuperação, com resposta. Só hashes com salt
+// ficam no banco
 // (recuperacao_senha_questionario, tabela fechada).
 //
 // Esqueci minha senha: CPF + nome completo + nascimento conferem no
@@ -62,7 +63,7 @@ const embaralhar = <T,>(lista: T[]) => {
   }
   return a;
 };
-const ORDEM_BASE = ["endereco", "conjuge", "resposta"];
+const ORDEM_BASE = ["endereco", "resposta"];
 function faltasSenha(senha: string) {
   const faltas: string[] = [];
   if (senha.length < 8) faltas.push("pelo menos 8 caracteres");
@@ -107,14 +108,26 @@ Deno.serve(async (req) => {
       }, 400);
     }
     const { data: existente } = await admin.from("recuperacao_senha_questionario")
-      .select("user_id,configurado_em").eq("user_id", pessoa.id).maybeSingle();
-    if (acao === "status") return json({ configurado: !!existente });
-    const endereco = normalizar(body.endereco);
-    const conjuge = normalizar(body.conjuge);
+      .select("user_id,logradouro_hash,numero_hash,bairro_hash,cidade_hash,uf_hash")
+      .eq("user_id", pessoa.id).maybeSingle();
+    const jaConfigurado = !!existente?.logradouro_hash && !!existente?.numero_hash &&
+      !!existente?.bairro_hash && !!existente?.cidade_hash && !!existente?.uf_hash;
+    if (acao === "status") return json({ configurado: jaConfigurado });
+    // Só no primeiro acesso: quem já configurou não reconfigura aqui.
+    if (jaConfigurado) return json({ ok: true, configurado: true });
+    const endereco = body.endereco && typeof body.endereco === "object" ? body.endereco : {};
+    const logradouro = normalizar(endereco.logradouro);
+    const numero = normalizar(endereco.numero);
+    const bairro = normalizar(endereco.bairro);
+    const cidade = normalizar(endereco.cidade);
+    const uf = normalizar(endereco.uf);
     const pergunta = texto(body.pergunta).replace(/\s+/g, " ");
     const resposta = normalizar(body.resposta);
-    if (endereco.length < 8) return json({ erro: "Escreva o endereço onde você mora, com rua e número." }, 400);
-    if (conjuge.length < 3) return json({ erro: "Escreva o nome do cônjuge ou NÃO TENHO CÔNJUGE." }, 400);
+    if (logradouro.length < 3) return json({ erro: "Escreva o logradouro onde você mora." }, 400);
+    if (!numero) return json({ erro: "Escreva o número do endereço onde você mora." }, 400);
+    if (bairro.length < 2) return json({ erro: "Escreva o bairro onde você mora." }, 400);
+    if (cidade.length < 2) return json({ erro: "Escreva a cidade onde você mora." }, 400);
+    if (!/^[A-Z]{2}$/.test(uf)) return json({ erro: "Escreva a UF onde você mora, com 2 letras." }, 400);
     if (pergunta.length < 8 || pergunta.length > 160) return json({ erro: "Escreva uma pergunta curta de recuperação." }, 400);
     if (resposta.length < 2) return json({ erro: "Escreva a resposta da sua pergunta." }, 400);
     const salt = aleatorioHex(16);
@@ -124,8 +137,13 @@ Deno.serve(async (req) => {
       cpf_hash: await sha256Hex(digitos(pessoa.cpf)),
       pergunta,
       salt,
-      endereco_hash: await sha256Hex(`${salt}:${endereco}`),
-      conjuge_hash: await sha256Hex(`${salt}:${conjuge}`),
+      endereco_hash: null,
+      conjuge_hash: null,
+      logradouro_hash: await sha256Hex(`${salt}:logradouro:${logradouro}`),
+      numero_hash: await sha256Hex(`${salt}:numero:${numero}`),
+      bairro_hash: await sha256Hex(`${salt}:bairro:${bairro}`),
+      cidade_hash: await sha256Hex(`${salt}:cidade:${cidade}`),
+      uf_hash: await sha256Hex(`${salt}:uf:${uf}`),
       resposta_hash: await sha256Hex(`${salt}:${resposta}`),
       tentativas: 0,
       bloqueado_ate: null,
@@ -240,9 +258,15 @@ Deno.serve(async (req) => {
       return json({ erro: "Esta tentativa expirou. Comece novamente.", ordem: embaralhar(ORDEM_BASE) }, 400);
     }
     const salt = questionario.salt;
+    const endereco = body.endereco && typeof body.endereco === "object" ? body.endereco : {};
+    const campoOk = async (campo: string, valor: unknown, hash: string | null) =>
+      !!hash && await sha256Hex(`${salt}:${campo}:${normalizar(valor)}`) === hash;
     const ok =
-      await sha256Hex(`${salt}:${normalizar(body.endereco)}`) === questionario.endereco_hash &&
-      await sha256Hex(`${salt}:${normalizar(body.conjuge)}`) === questionario.conjuge_hash &&
+      await campoOk("logradouro", endereco.logradouro, questionario.logradouro_hash) &&
+      await campoOk("numero", endereco.numero, questionario.numero_hash) &&
+      await campoOk("bairro", endereco.bairro, questionario.bairro_hash) &&
+      await campoOk("cidade", endereco.cidade, questionario.cidade_hash) &&
+      await campoOk("uf", endereco.uf, questionario.uf_hash) &&
       await sha256Hex(`${salt}:${normalizar(body.resposta)}`) === questionario.resposta_hash;
     if (!ok) return registrarErro();
     const verificacao = tokenAleatorio();

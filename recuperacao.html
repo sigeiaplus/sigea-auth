@@ -79,21 +79,40 @@ async function invocar(body){
   }catch(e){ return {data:null,error:e}; }
 }
 let desafio=null, verificacao=null, pergunta='';
-const ROTULOS={
-  endereco:{rotulo:'Endereço onde você mora',dica:'Rua, número e bairro, como você configurou.'},
-  conjuge:{rotulo:'Nome do cônjuge',dica:'Se não tiver, escreva NÃO TENHO CÔNJUGE.'},
-  resposta:{rotulo:'',dica:'Resposta da pergunta que você criou no primeiro acesso.'},
-};
+const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const maskCEP=v=>{const d=digitos(v).slice(0,8);return d.replace(/(\d{5})(\d)/,'$1-$2');};
+async function localizarCep(cep){
+  const d=digitos(cep); if(d.length!==8)return;
+  const aviso=$('q-cep-msg'); if(aviso)aviso.textContent='Consultando CEP…';
+  try{
+    const r=await fetch(`https://viacep.com.br/ws/${d}/json/`); const j=await r.json();
+    if(!r.ok||j.erro){ if(aviso)aviso.textContent='CEP não encontrado. Digite o endereço manualmente.'; return; }
+    $('q-logradouro').value=j.logradouro||''; $('q-bairro').value=j.bairro||'';
+    $('q-cidade').value=j.localidade||''; $('q-uf').value=j.uf||'';
+    if(aviso)aviso.textContent='Endereço localizado pelo CEP. Confira e complete o número.';
+    $('q-numero')?.focus();
+  }catch{ if(aviso)aviso.textContent='Não foi possível consultar o CEP. Digite o endereço manualmente.'; }
+}
+function blocoEndereco(v){
+  const campo=(id,rotulo,extra='')=>`<div class="field" style="margin-bottom:14px"><label for="q-${id}">${rotulo}</label>`+
+    `<input id="q-${id}" data-campo="${id}" value="${esc(v[id]||'')}" autocomplete="off" data-lpignore="true" data-1p-ignore ${extra} /></div>`;
+  return `<fieldset style="border:0;padding:0;margin:0 0 8px"><legend class="auth-hint" style="text-align:left;padding:0">Endereço onde você mora, como configurou no primeiro acesso.</legend>`+
+    campo('cep','CEP (para localizar)','inputmode="numeric" maxlength="9" placeholder="00000-000"')+
+    `<p class="auth-hint" id="q-cep-msg" style="text-align:left;margin-top:-8px">Ao completar o CEP, logradouro, bairro, cidade e UF são preenchidos.</p>`+
+    campo('logradouro','Logradouro')+campo('numero','Número')+campo('bairro','Bairro')+
+    campo('cidade','Cidade')+campo('uf','UF','maxlength="2" style="text-transform:uppercase"')+`</fieldset>`;
+}
 function montarQuestionario(ordem){
   const valores={};
   document.querySelectorAll('#campos-questionario input').forEach(i=>valores[i.dataset.campo]=i.value);
-  $('campos-questionario').innerHTML=(ordem||['endereco','conjuge','resposta']).map(campo=>{
-    const rotulo=campo==='resposta'?pergunta:ROTULOS[campo].rotulo;
-    return `<div class="field" style="margin-bottom:14px"><label for="q-${campo}">${rotulo.replace(/</g,'&lt;')}</label>`+
-      `<input id="q-${campo}" data-campo="${campo}" autocomplete="off" data-lpignore="true" data-1p-ignore />`+
-      `<p class="auth-hint" style="text-align:left">${ROTULOS[campo].dica}</p></div>`;
+  $('campos-questionario').innerHTML=(ordem||['endereco','resposta']).map(campo=>{
+    if(campo==='endereco')return blocoEndereco(valores);
+    return `<div class="field" style="margin-bottom:14px"><label for="q-resposta">${esc(pergunta)}</label>`+
+      `<input id="q-resposta" data-campo="resposta" value="${esc(valores.resposta||'')}" autocomplete="off" data-lpignore="true" data-1p-ignore />`+
+      `<p class="auth-hint" style="text-align:left">Resposta da pergunta que você escolheu no primeiro acesso.</p></div>`;
   }).join('');
-  document.querySelectorAll('#campos-questionario input').forEach(i=>{ i.value=valores[i.dataset.campo]||''; });
+  const cep=$('q-cep');
+  if(cep)cep.addEventListener('input',e=>{e.target.value=maskCEP(e.target.value);if(digitos(e.target.value).length===8)localizarCep(e.target.value);});
 }
 $('etapa-identidade').addEventListener('submit',async e=>{
   e.preventDefault(); msg('');
@@ -114,9 +133,10 @@ $('etapa-identidade').addEventListener('submit',async e=>{
 });
 $('etapa-questionario').addEventListener('submit',async e=>{
   e.preventDefault(); msg('');
-  const respostas={};
-  document.querySelectorAll('#campos-questionario input').forEach(i=>respostas[i.dataset.campo]=i.value.trim());
-  if(Object.values(respostas).some(v=>!v)){msg('Responda todas as perguntas escrevendo.');return;}
+  const v={};
+  document.querySelectorAll('#campos-questionario input').forEach(i=>v[i.dataset.campo]=i.value.trim());
+  const respostas={endereco:{logradouro:v.logradouro||'',numero:v.numero||'',bairro:v.bairro||'',cidade:v.cidade||'',uf:(v.uf||'').toUpperCase()},resposta:v.resposta||''};
+  if(Object.values(respostas.endereco).some(x=>!x)||!respostas.resposta){msg('Preencha o endereço em campos e responda sua pergunta escrevendo.');return;}
   $('btn-confirmar').disabled=true; loading(true);
   const {data,error}=await invocar({acao:'confirmar',cpf:digitos($('cpf').value),desafio,...respostas});
   loading(false); $('btn-confirmar').disabled=false;
