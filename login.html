@@ -30,4 +30,5 @@ document.getElementById('otp').onsubmit=async e=>{e.preventDefault();
  msg.textContent=error?error.message:'Sessão iniciada.';};
 document.getElementById('logout').onclick=async()=>{await supabase.auth.signOut({scope:'local'});location.replace('./index.html');};
 supabase.auth.onAuthStateChange((_e,s)=>{if(s)msg.textContent='Sessão ativa: '+s.user.email;});
-</script></body></html>
+</script><script src="/legal.js" defer></script>
+</body></html>

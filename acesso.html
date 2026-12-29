@@ -200,4 +200,5 @@ $('f').onsubmit=async e=>{e.preventDefault();if(etapa===1){avancar();return;}sho
 $('forgot').onclick=()=>{const cpf=$('id').value.replace(/\D/g,'');location.href='./recuperacao.html'+(cpf.length===11?`?cpf=${cpf}`:'');};
 $('logout').onclick=async()=>{loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});location.href='./index.html';};
 (async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))selecao(true);else{loading(false);if(session)showMsg('Sua sessão expirou após 24 horas. Entre novamente.');}})();
-</script></body></html>
+</script><script src="/legal.js" defer></script>
+</body></html>
