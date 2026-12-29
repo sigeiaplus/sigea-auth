@@ -28,7 +28,7 @@
 </form></div>
 <div id="config-view" hidden>
 <h1 class="auth-title">Recuperação de senha</h1>
-<p class="auth-subtitle">Primeiro acesso: configure as respostas para recuperar sua senha se esquecer. Você vai escrever as mesmas respostas, sem opções.</p>
+<p class="auth-subtitle">Primeiro acesso: configure as respostas para recuperar sua senha se esquecer. Você vai escrever as mesmas respostas, sem opções. Se preferir, deixe para depois: lembramos no próximo acesso.</p>
 <form id="config-form" class="auth-form" novalidate autocomplete="off">
 <div class="field"><label for="cfg-cep">CEP onde você mora</label><input id="cfg-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off" data-lpignore="true" data-1p-ignore><p class="auth-hint" id="cfg-cep-msg" style="text-align:left">Ao completar o CEP, logradouro, bairro, cidade e UF são preenchidos. Confira e complete o número.</p></div>
 <div class="field"><label for="cfg-logradouro">Logradouro</label><input id="cfg-logradouro" placeholder="Rua, avenida…" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
@@ -41,6 +41,7 @@
 <div class="field"><label for="cfg-resposta2">Repita a resposta</label><input id="cfg-resposta2" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
 <p id="config-msg" class="form-status" role="alert" hidden></p>
 <button id="config-submit" class="btn-primary" type="submit"><span>SALVAR E CONTINUAR</span></button>
+<button id="config-later" class="btn-secondary" type="button" style="margin-top:10px"><span>Mais tarde</span></button>
 </form></div>
 <div id="portal-view" hidden>
 <h1 id="ola" class="auth-title portal-greeting">Olá</h1>
@@ -117,9 +118,9 @@ function mostrarConfirmacao(nome,cpfMascarado,continuar){
  $('confirm-switch').onclick=trocarConta;
  setTimeout(()=>btn.focus(),60);
 }
-let recuperacaoVerificada=false;
+let recuperacaoVerificada=false,recuperacaoAdiada=false;
 async function garantirConfiguracaoRecuperacao(){
- if(recuperacaoVerificada)return true;
+ if(recuperacaoVerificada||recuperacaoAdiada)return true;
  loading(true);
  const {data,error}=await invocar('recuperacao-senha',{acao:'status'});
  loading(false);
@@ -147,6 +148,9 @@ $('config-form').onsubmit=async e=>{e.preventDefault();const m=$('config-msg');m
  loading(false);$('config-submit').disabled=false;
  if(error||!data?.ok){m.textContent=await erroFuncao(error,'Não foi possível salvar agora. Tente novamente.');m.hidden=false;return;}
  recuperacaoVerificada=true;$('config-view').hidden=true;selecao();};
+// "Mais tarde": adia só nesta entrada, sem salvar nada. Como o questionário
+// continua não configurado, a tela volta a aparecer no próximo acesso.
+$('config-later').onclick=()=>{recuperacaoAdiada=true;$('config-view').hidden=true;selecao();};
 async function selecao(confirmarSessaoSalva=false){
  if(!(await garantirConfiguracaoRecuperacao()))return;
  loading(true);
