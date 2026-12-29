@@ -2,12 +2,15 @@
 <html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Acessar · SIGEIA+</title>
-<link rel="icon" type="image/png" href="./favicon.png">
-<link rel="stylesheet" href="./style.css"></head>
+<link rel="stylesheet" href="./style.css"><link rel="icon" href="/favicon.ico?v=azul-verde-20261229" sizes="48x48">
+<link rel="icon" type="image/png" href="/favicon-48.png?v=azul-verde-20261229" sizes="48x48">
+<link rel="icon" type="image/png" href="/favicon.png?v=azul-verde-20261229" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=azul-verde-20261229" sizes="180x180">
+</head>
 <body>
-<div id="loading" class="loading-overlay" role="status" aria-live="polite"><div class="loading-box"><img id="loading-logo" class="loading-logo" src="./logo.png" alt="" width="72" height="72" hidden><span class="loading-spinner"></span><p id="loading-text">Carregando…</p></div></div>
+<div id="loading" class="loading-overlay" role="status" aria-live="polite"><div class="loading-box"><img id="loading-logo" class="loading-logo" src="./logo.png?v=azul-verde-20261229" alt="" width="72" height="72" hidden><span class="loading-spinner"></span><p id="loading-text">Carregando…</p></div></div>
 <main class="auth-shell"><section class="auth-card" aria-labelledby="titulo">
-<div class="brand"><img id="brand-logo" class="brand-mark" src="./logo.png" alt="SIGEIA+" width="44" height="44"><span id="brand-name" class="brand-name">SIGEIA+</span></div>
+<div class="brand"><img id="brand-logo" class="brand-mark" src="./logo.png?v=azul-verde-20261229" alt="SIGEIA+" width="44" height="44"><span id="brand-name" class="brand-name">SIGEIA+</span></div>
 <div id="login-view">
 <h1 id="titulo" class="auth-title">Acessar sistema</h1>
 <p id="sent-banner" class="sent-banner" hidden></p><p class="auth-subtitle" id="auth-subtitle">Informe seu CPF para continuar.</p><ol class="auth-steps" aria-label="Etapas do acesso"><li id="step-dot-1" class="active"><span>1</span>Identificação</li><li id="step-dot-2"><span>2</span>Senha</li></ol>
@@ -89,7 +92,7 @@ const URLS={'SIREDE+':'https://sirede.vercel.app','SIDED':'https://sidege.vercel
 const NOMES={'SIDED':'SIDEGE','SIREDE+':'SIREDE'};const nomeExibido=s=>NOMES[s]||s;
 const DESC={'SIREDE+':'Secretaria','SIDED':'Professor','SIALUNO':'Aluno','SIGEIA Avaliações':'Avaliações gerais'};
 const SENT={'sirede':'SIREDE+','sided':'SIDED','avaliacoes':'SIGEIA Avaliações','sialuno':'SIALUNO'};const sentParam=new URLSearchParams(location.search).get('sent');const renovarSessao=new URLSearchParams(location.search).get('renovar')==='1';const sentSistema=SENT[sentParam]||null;if(sentSistema){const b=$('sent-banner');b.textContent=`Você está acessando o ${nomeExibido(sentSistema)}`;b.hidden=false;document.title=`Acessar o ${nomeExibido(sentSistema)}`;}
-const LOGOS={'SIREDE+':'./logo-sirede.svg','SIDED':'./logo-sidege.png','SIALUNO':'./logo-sialuno.png','SIGEIA Avaliações':'https://sigeaplus.vercel.app/avaliacoes_logo.png'};
+const LOGOS={'SIREDE+':'./logo-sirede.svg','SIDED':'./logo-sidege.png','SIALUNO':'./logo-sialuno.png','SIGEIA Avaliações':'https://sigeiaplus.vercel.app/avaliacoes_logo.png?v=azul-verde-20261229'};
 if(sentSistema){aplicarMarca(sentSistema);if(URLS[sentSistema])preaquecerDestino(new URL(URLS[sentSistema]).origin);}
 function showMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t;}
 
