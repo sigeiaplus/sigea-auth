@@ -27,7 +27,7 @@
         <div class="field"><label for="cpf">CPF</label>
           <input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off" data-lpignore="true" data-1p-ignore /></div>
         <div class="field"><label for="nome">Nome completo</label>
-          <input id="nome" autocomplete="off" data-lpignore="true" data-1p-ignore /></div>
+          <input id="nome" class="maiusculas" autocomplete="off" data-lpignore="true" data-1p-ignore /></div>
         <div class="field"><label for="nascimento">Data de nascimento</label>
           <input id="nascimento" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" data-lpignore="true" data-1p-ignore /></div>
         <button type="submit" id="btn-iniciar" class="btn-primary"><span>CONTINUAR</span></button>
@@ -43,11 +43,14 @@
         <div class="field"><label for="nova-senha">Nova senha</label>
           <div class="input-with-icon password-wrap">
             <input id="nova-senha" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore />
-            <button type="button" id="ver-senha" class="toggle-password" aria-label="Mostrar senha">👁</button>
+            <button type="button" id="ver-senha" class="toggle-password" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <p class="auth-hint" id="regras-senha">Pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo (# - @ ! &amp; *).</p></div>
         <div class="field"><label for="confirma-senha">Repita a nova senha</label>
-          <input id="confirma-senha" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore /></div>
+          <div class="input-with-icon password-wrap">
+            <input id="confirma-senha" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore />
+            <button type="button" id="ver-confirma" class="toggle-password" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div></div>
         <button type="submit" id="btn-senha" class="btn-primary"><span>CRIAR NOVA SENHA</span></button>
       </form>
 
@@ -68,6 +71,7 @@ const $ = id => document.getElementById(id);
 const loading = v => { $('loading').hidden = !v; };
 const msg = (t, ok=false) => { const m=$('msg'); m.textContent=t||''; m.hidden=!t; m.classList.toggle('is-success',ok); };
 const digitos = v => String(v??'').replace(/\D/g,'');
+const maiusculas = v => String(v??'').trim().toUpperCase();
 const maskCPF = v => { const d=digitos(v).slice(0,11); return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); };
 const maskData = v => { const d=digitos(v).slice(0,8); return d.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})(\d)/,'$1/$2'); };
 $('cpf').addEventListener('input',e=>e.target.value=maskCPF(e.target.value));
@@ -90,20 +94,20 @@ async function localizarCep(cep){
   try{
     const r=await fetch(`https://viacep.com.br/ws/${d}/json/`); const j=await r.json();
     if(!r.ok||j.erro){ if(aviso)aviso.textContent='CEP não encontrado. Digite o endereço manualmente.'; return; }
-    $('q-logradouro').value=j.logradouro||''; $('q-bairro').value=j.bairro||'';
-    $('q-cidade').value=j.localidade||''; $('q-uf').value=j.uf||'';
+    $('q-logradouro').value=maiusculas(j.logradouro); $('q-bairro').value=maiusculas(j.bairro);
+    $('q-cidade').value=maiusculas(j.localidade); $('q-uf').value=maiusculas(j.uf);
     if(aviso)aviso.textContent='Endereço localizado pelo CEP. Confira e complete o número.';
     $('q-numero')?.focus();
   }catch{ if(aviso)aviso.textContent='Não foi possível consultar o CEP. Digite o endereço manualmente.'; }
 }
 function blocoEndereco(v){
   const campo=(id,rotulo,extra='')=>`<div class="field" style="margin-bottom:14px"><label for="q-${id}">${rotulo}</label>`+
-    `<input id="q-${id}" data-campo="${id}" value="${esc(v[id]||'')}" autocomplete="off" data-lpignore="true" data-1p-ignore ${extra} /></div>`;
+    `<input id="q-${id}" class="${id==='cep'?'':'maiusculas'}" data-campo="${id}" value="${esc(v[id]||'')}" autocomplete="off" data-lpignore="true" data-1p-ignore ${extra} /></div>`;
   return `<fieldset style="border:0;padding:0;margin:0 0 8px"><legend class="auth-hint" style="text-align:left;padding:0">Endereço onde você mora, como configurou no primeiro acesso.</legend>`+
     campo('cep','CEP (para localizar)','inputmode="numeric" maxlength="9" placeholder="00000-000"')+
     `<p class="auth-hint" id="q-cep-msg" style="text-align:left;margin-top:-8px">Ao completar o CEP, logradouro, bairro, cidade e UF são preenchidos.</p>`+
     campo('logradouro','Logradouro')+campo('numero','Número')+campo('bairro','Bairro')+
-    campo('cidade','Cidade')+campo('uf','UF','maxlength="2" style="text-transform:uppercase"')+`</fieldset>`;
+    campo('cidade','Cidade')+campo('uf','UF','maxlength="2"')+`</fieldset>`;
 }
 function montarQuestionario(ordem){
   const valores={};
@@ -111,7 +115,7 @@ function montarQuestionario(ordem){
   $('campos-questionario').innerHTML=(ordem||['endereco','resposta']).map(campo=>{
     if(campo==='endereco')return blocoEndereco(valores);
     return `<div class="field" style="margin-bottom:14px"><label for="q-resposta">${esc(pergunta)}</label>`+
-      `<input id="q-resposta" data-campo="resposta" value="${esc(valores.resposta||'')}" autocomplete="off" data-lpignore="true" data-1p-ignore />`+
+      `<input id="q-resposta" class="maiusculas" data-campo="resposta" value="${esc(valores.resposta||'')}" autocomplete="off" data-lpignore="true" data-1p-ignore />`+
       `<p class="auth-hint" style="text-align:left">Resposta da pergunta que você escolheu no primeiro acesso.</p></div>`;
   }).join('');
   const cep=$('q-cep');
@@ -119,11 +123,14 @@ function montarQuestionario(ordem){
 }
 $('etapa-identidade').addEventListener('submit',async e=>{
   e.preventDefault(); msg('');
-  const cpf=digitos($('cpf').value), nome=$('nome').value.trim();
+  const cpf=digitos($('cpf').value), nome=maiusculas($('nome').value);
   const nasc=digitos($('nascimento').value);
   if(cpf.length!==11){msg('Informe um CPF válido.');return;}
   if(nome.split(/\s+/).filter(Boolean).length<2){msg('Escreva seu nome completo.');return;}
   if(nasc.length!==8){msg('Escreva a data de nascimento em DD/MM/AAAA.');return;}
+  const dia=+nasc.slice(0,2),mes=+nasc.slice(2,4),ano=+nasc.slice(4);
+  const dataConfere=new Date(ano,mes-1,dia);
+  if(ano<1900||dataConfere.getFullYear()!==ano||dataConfere.getMonth()!==mes-1||dataConfere.getDate()!==dia||dataConfere>new Date()){msg('Confira a data de nascimento em DD/MM/AAAA.');return;}
   const dataNascimento=`${nasc.slice(4)}-${nasc.slice(2,4)}-${nasc.slice(0,2)}`;
   $('btn-iniciar').disabled=true; loading(true);
   const {data,error}=await invocar({acao:'iniciar',cpf,nome,dataNascimento});
@@ -137,8 +144,8 @@ $('etapa-identidade').addEventListener('submit',async e=>{
 $('etapa-questionario').addEventListener('submit',async e=>{
   e.preventDefault(); msg('');
   const v={};
-  document.querySelectorAll('#campos-questionario input').forEach(i=>v[i.dataset.campo]=i.value.trim());
-  const respostas={endereco:{logradouro:v.logradouro||'',numero:v.numero||'',bairro:v.bairro||'',cidade:v.cidade||'',uf:(v.uf||'').toUpperCase()},resposta:v.resposta||''};
+  document.querySelectorAll('#campos-questionario input').forEach(i=>v[i.dataset.campo]=i.dataset.campo==='cep'?i.value.trim():maiusculas(i.value));
+  const respostas={endereco:{logradouro:v.logradouro||'',numero:v.numero||'',bairro:v.bairro||'',cidade:v.cidade||'',uf:v.uf||''},resposta:v.resposta||''};
   if(Object.values(respostas.endereco).some(x=>!x)||!respostas.resposta){msg('Preencha o endereço em campos e responda sua pergunta escrevendo.');return;}
   $('btn-confirmar').disabled=true; loading(true);
   const {data,error}=await invocar({acao:'confirmar',cpf:digitos($('cpf').value),desafio,...respostas});
@@ -153,7 +160,9 @@ $('etapa-questionario').addEventListener('submit',async e=>{
   $('etapa-questionario').hidden=true; $('etapa-senha').hidden=false;
   $('nova-senha').focus();
 });
-$('ver-senha').addEventListener('click',()=>{const p=$('nova-senha');p.type=p.type==='password'?'text':'password';});
+function alternarVisibilidadeSenha(inputId,btnId){const p=$(inputId),b=$(btnId);const mostrar=p.type==='password';p.type=mostrar?'text':'password';b.setAttribute('aria-pressed',String(mostrar));b.setAttribute('aria-label',mostrar?'Ocultar senha':'Mostrar senha');}
+$('ver-senha').addEventListener('click',()=>alternarVisibilidadeSenha('nova-senha','ver-senha'));
+$('ver-confirma').addEventListener('click',()=>alternarVisibilidadeSenha('confirma-senha','ver-confirma'));
 function faltasSenha(s){
   const f=[];
   if(s.length<8)f.push('pelo menos 8 caracteres');

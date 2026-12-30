@@ -30,7 +30,14 @@ $('back-button')?.addEventListener('click',()=>{status($('form-status'),'');most
 $('login-identifier')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();avancar();}});
 
 $('toggle-password')?.addEventListener('click',()=>{
-  const p=$('login-password'); p.type=p.type==='password'?'text':'password';});
+  const p=$('login-password'),b=$('toggle-password');
+  const mostrar=p.type==='password';
+  p.type=mostrar?'text':'password';
+  b.setAttribute('aria-pressed',String(mostrar));
+  b.setAttribute('aria-label',mostrar?'Ocultar senha':'Mostrar senha');
+  b.querySelector('.icon-eye')?.toggleAttribute('hidden',mostrar);
+  b.querySelector('.icon-eye-off')?.toggleAttribute('hidden',!mostrar);
+});
 
 $('login-form')?.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -45,6 +52,7 @@ $('login-form')?.addEventListener('submit',async e=>{
   btn.disabled=false;
   if(error){setLoading(false);status(st,'CPF ou senha incorretos.');return;}
   marcarInicioSessao();salvarCpfMascarado(cpf);
+  try{if(data?.user?.id)sessionStorage.removeItem('sigeia_troca_senha_adiada_'+data.user.id);}catch{}
   const {data:vinculos,error:errVinculos}=await supabase.functions.invoke('meus-vinculos');
   if(errVinculos){setLoading(false);status(st,'Não foi possível verificar seu acesso. Tente novamente.');return;}
   if(!vinculos?.perfis?.length){setLoading(false);status(st,'Conta sem vínculo ativo. Procure a secretaria para ativar seu acesso.');return;}

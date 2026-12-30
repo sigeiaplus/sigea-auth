@@ -29,19 +29,37 @@
 <div class="form-links"><button type="button" id="forgot" class="link-button">Esqueci minha senha</button></div>
 <p id="forgot-msg" class="forgot-notice" hidden>Entre em contato com a secretaria escolar para redefinir a sua senha</p></div>
 </form></div>
+<div id="senha-view" hidden>
+<h1 class="auth-title">Troque sua senha</h1>
+<p class="auth-subtitle">Você entrou com uma senha temporária. Crie uma nova senha agora. Se preferir, deixe para depois: lembramos no próximo acesso.</p>
+<form id="senha-form" class="auth-form" novalidate autocomplete="off">
+<div class="field"><label for="nova-senha">Nova senha</label><div class="input-with-icon password-wrap">
+<svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 3l3 3M13 6l2.5 2.5"/></svg>
+<input id="nova-senha" type="password" required autocomplete="new-password" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore aria-describedby="senha-regras">
+<button type="button" id="ver-nova-senha" class="toggle-password" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div><p class="auth-hint" id="senha-regras" style="text-align:left">Pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo (# - @ ! &amp; *).</p></div>
+<div class="field"><label for="confirma-nova-senha">Repita a nova senha</label><div class="input-with-icon password-wrap">
+<svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 3l3 3M13 6l2.5 2.5"/></svg>
+<input id="confirma-nova-senha" type="password" required autocomplete="new-password" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore>
+<button type="button" id="ver-confirma-senha" class="toggle-password" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div></div>
+<p id="senha-msg" class="form-status" role="alert" hidden></p>
+<button id="senha-submit" class="btn-primary" type="submit"><span>TROCAR SENHA E CONTINUAR</span></button>
+<button id="senha-later" class="btn-secondary" type="button"><span>Mais tarde</span></button>
+</form></div>
 <div id="config-view" hidden>
 <h1 class="auth-title">Recuperação de senha</h1>
 <p class="auth-subtitle">Primeiro acesso: configure as respostas para recuperar sua senha se esquecer. Você vai escrever as mesmas respostas, sem opções. Se preferir, deixe para depois: lembramos no próximo acesso.</p>
 <form id="config-form" class="auth-form" novalidate autocomplete="off">
 <div class="field"><label for="cfg-cep">CEP onde você mora</label><input id="cfg-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off" data-lpignore="true" data-1p-ignore><p class="auth-hint" id="cfg-cep-msg" style="text-align:left">Ao completar o CEP, logradouro, bairro, cidade e UF são preenchidos. Confira e complete o número.</p></div>
-<div class="field"><label for="cfg-logradouro">Logradouro</label><input id="cfg-logradouro" placeholder="Rua, avenida…" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
-<div class="field"><label for="cfg-numero">Número</label><input id="cfg-numero" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
-<div class="field"><label for="cfg-bairro">Bairro</label><input id="cfg-bairro" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
-<div class="field"><label for="cfg-cidade">Cidade</label><input id="cfg-cidade" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
-<div class="field"><label for="cfg-uf">UF</label><input id="cfg-uf" maxlength="2" placeholder="MG" autocomplete="off" data-lpignore="true" data-1p-ignore style="text-transform:uppercase"></div>
-<div class="field"><label for="cfg-pergunta">Escolha sua pergunta de recuperação</label><input id="cfg-pergunta" placeholder="Ex.: Qual o nome do meu cônjuge?" autocomplete="off" data-lpignore="true" data-1p-ignore><p class="auth-hint" style="text-align:left">A pergunta é sua: cônjuge, animal, cidade onde nasceu… só você precisa saber a resposta.</p></div>
-<div class="field"><label for="cfg-resposta">Resposta da pergunta</label><input id="cfg-resposta" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
-<div class="field"><label for="cfg-resposta2">Repita a resposta</label><input id="cfg-resposta2" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-logradouro">Logradouro</label><input id="cfg-logradouro" class="maiusculas" placeholder="Rua, avenida…" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-numero">Número</label><input id="cfg-numero" class="maiusculas" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-bairro">Bairro</label><input id="cfg-bairro" class="maiusculas" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-cidade">Cidade</label><input id="cfg-cidade" class="maiusculas" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-uf">UF</label><input id="cfg-uf" class="maiusculas" maxlength="2" placeholder="MG" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-pergunta">Escolha sua pergunta de recuperação</label><input id="cfg-pergunta" class="maiusculas" placeholder="Ex.: Qual o nome do meu cônjuge?" autocomplete="off" data-lpignore="true" data-1p-ignore><p class="auth-hint" style="text-align:left">A pergunta é sua: cônjuge, animal, cidade onde nasceu… só você precisa saber a resposta.</p></div>
+<div class="field"><label for="cfg-resposta">Resposta da pergunta</label><input id="cfg-resposta" class="maiusculas" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+<div class="field"><label for="cfg-resposta2">Repita a resposta</label><input id="cfg-resposta2" class="maiusculas" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
 <p id="config-msg" class="form-status" role="alert" hidden></p>
 <button id="config-submit" class="btn-primary" type="submit"><span>SALVAR E CONTINUAR</span></button>
 <button id="config-later" class="btn-secondary" type="button" style="margin-top:10px"><span>Mais tarde</span></button>
@@ -83,7 +101,8 @@ const origensPreaquecidas=new Set();
 function preaquecerDestino(origem){try{if(!origem||origensPreaquecidas.has(origem))return;origensPreaquecidas.add(origem);for(const rel of['preconnect','dns-prefetch']){const l=document.createElement('link');l.rel=rel;l.href=origem;document.head.appendChild(l);}const p=document.createElement('link');p.rel='prefetch';p.as='document';p.href=origem+'/';document.head.appendChild(p);fetch(origem+'/',{mode:'no-cors',credentials:'omit',cache:'no-store'}).catch(()=>{});}catch{}}
 const maskCPF=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');};
 $('id').addEventListener('input',e=>e.target.value=maskCPF(e.target.value));
-$('toggle').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'password';};
+function alternarVisibilidadeSenha(inputId,btnId){const p=$(inputId),b=$(btnId);const mostrar=p.type==='password';p.type=mostrar?'text':'password';b.setAttribute('aria-pressed',String(mostrar));b.setAttribute('aria-label',mostrar?'Ocultar senha':'Mostrar senha');}
+$('toggle').onclick=()=>alternarVisibilidadeSenha('pw','toggle');
 const regras={len:v=>v.length>=8,up:v=>/[A-Z]/.test(v),low:v=>/[a-z]/.test(v),num:v=>/[0-9]/.test(v),sym:v=>/[#\-@!&*]/.test(v)};
 $('pw').oninput=()=>document.querySelectorAll('#regras li').forEach(li=>li.classList.toggle('ok',regras[li.dataset.r]($('pw').value)));
 const SISTEMAS={'admin':'SIREDE+','secretaria':'SIREDE+','diretor':'SIREDE+','professor':'SIDED','professor_individual':'SIDED','aluno':'SIALUNO','representante':'SIALUNO'};
@@ -109,35 +128,82 @@ async function cpfMascaradoAtual(vinculos){
  }catch{}
  return '***.***.***-**';
 }
-async function trocarConta(){loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});location.href='./acesso.html'+(sentParam?`?sent=${encodeURIComponent(sentParam)}`:'');}
+async function trocarConta(){loading(true);limparTrocaAdiada();try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});location.href='./acesso.html'+(sentParam?`?sent=${encodeURIComponent(sentParam)}`:'');}
 function mostrarConfirmacao(nome,cpfMascarado,continuar){
- $('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=false;
+ $('login-view').hidden=true;$('portal-view').hidden=true;$('config-view').hidden=true;$('senha-view').hidden=true;$('confirm-view').hidden=false;
  aplicarMarca(sentSistema);
  $('confirm-title').textContent=`Deseja acessar o ${nomeExibido(sentSistema)}?`;
- $('confirm-name').textContent=nome?mascararNome(nome):'Conta conectada';
+ $('confirm-name').textContent=nome?mascararNome(nome).toUpperCase():'Conta conectada';
  $('confirm-cpf').textContent=`CPF ${cpfMascarado}`;
  const btn=$('confirm-continue');btn.disabled=false;
  btn.onclick=()=>{btn.disabled=true;continuar();};
  $('confirm-switch').onclick=trocarConta;
  setTimeout(()=>btn.focus(),60);
 }
+
+// Primeiro acesso com senha temporária: a Edge do SIREDE marca
+// app_metadata.trocar_senha_primeiro_acesso=true na conta. Depois do login
+// e ao restaurar a sessão, a tela de troca aparece antes do questionário
+// de recuperação e da seleção de escola/sistema. "Mais tarde" adia só
+// nesta entrada (sessionStorage, por usuário); login novo limpa o adiamento
+// e a tela volta no próximo acesso.
+const TROCA_ADIADA_PREFIX='sigeia_troca_senha_adiada_';
+let trocaSenhaVerificada=false,selecaoConfirmarPendente=false,mensagemSucessoPendente='';
+const maiusculas=v=>String(v??'').trim().toUpperCase();
+const escHtml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function limparTrocaAdiada(userId){try{if(userId)sessionStorage.removeItem(TROCA_ADIADA_PREFIX+userId);else Object.keys(sessionStorage).filter(k=>k.startsWith(TROCA_ADIADA_PREFIX)).forEach(k=>sessionStorage.removeItem(k));}catch{}}
+function faltasSenha(senha){const f=[];if(senha.length<8)f.push('pelo menos 8 caracteres');if(!/[A-Z]/.test(senha))f.push('uma letra maiúscula');if(!/[a-z]/.test(senha))f.push('uma letra minúscula');if(!/\d/.test(senha))f.push('um número');if(!/[#\-@!&*]/.test(senha))f.push('um símbolo (# - @ ! & *)');return f;}
+async function usuarioComFlagTroca(){
+ try{const {data,error}=await supabase.auth.getUser();if(!error&&data?.user)return data.user;}catch{}
+ try{const {data:{session}}=await supabase.auth.getSession();return session?.user||null;}catch{return null;}
+}
+async function garantirTrocaSenha(){
+ if(trocaSenhaVerificada)return true;
+ const user=await usuarioComFlagTroca();
+ if(!user||user.app_metadata?.trocar_senha_primeiro_acesso!==true){trocaSenhaVerificada=true;return true;}
+ try{if(sessionStorage.getItem(TROCA_ADIADA_PREFIX+user.id)==='1'){trocaSenhaVerificada=true;return true;}}catch{}
+ $('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=true;$('config-view').hidden=true;$('senha-view').hidden=false;loading(false);
+ setTimeout(()=>$('nova-senha').focus(),60);
+ return false;
+}
+async function adiarTrocaSenha(){const user=await usuarioComFlagTroca();try{if(user)sessionStorage.setItem(TROCA_ADIADA_PREFIX+user.id,'1');}catch{}trocaSenhaVerificada=true;$('senha-view').hidden=true;selecao(selecaoConfirmarPendente);}
+$('senha-later').onclick=adiarTrocaSenha;
+$('ver-nova-senha').onclick=()=>alternarVisibilidadeSenha('nova-senha','ver-nova-senha');
+$('ver-confirma-senha').onclick=()=>alternarVisibilidadeSenha('confirma-nova-senha','ver-confirma-senha');
+$('nova-senha').addEventListener('input',()=>{const f=faltasSenha($('nova-senha').value);$('senha-regras').textContent=f.length?`Falta na senha: ${f.join(', ')}.`:'Senha dentro das regras.';});
+$('senha-form').onsubmit=async e=>{e.preventDefault();const m=$('senha-msg');m.hidden=true;m.classList.remove('is-success');
+ const senha=$('nova-senha').value,f=faltasSenha(senha);
+ if(f.length){m.textContent=`Falta na senha: ${f.join(', ')}.`;m.hidden=false;$('nova-senha').focus();return;}
+ if(senha!==$('confirma-nova-senha').value){m.textContent='A confirmação está diferente da nova senha.';m.hidden=false;$('confirma-nova-senha').focus();return;}
+ $('senha-submit').disabled=true;$('senha-later').disabled=true;loading(true);
+ const {error}=await supabase.auth.updateUser({password:senha});
+ if(error){loading(false);$('senha-submit').disabled=false;$('senha-later').disabled=false;m.textContent='Não foi possível trocar a senha agora. Tente novamente ou toque em Mais tarde.';m.hidden=false;return;}
+ // Senha trocada: pede à Edge do SIREDE para limpar a própria flag.
+ // Se a confirmação falhar, não trava a pessoa: avisa e deixa continuar;
+ // a flag continua e a tela volta no próximo acesso.
+ const {data:confirmacao,error:errConfirmacao}=await invocar('admin-servidores-usuarios',{acao:'confirmar_troca_senha'});
+ loading(false);$('senha-submit').disabled=false;$('senha-later').disabled=false;
+ if(errConfirmacao||confirmacao?.ok===false){m.textContent='Senha trocada, mas não foi possível confirmar a troca agora. Você pode continuar; vamos pedir a confirmação no próximo acesso.';m.classList.add('is-success');m.hidden=false;$('senha-later').querySelector('span').textContent='Continuar';return;}
+ trocaSenhaVerificada=true;mensagemSucessoPendente='Senha trocada com sucesso.';
+ $('senha-view').hidden=true;selecao(selecaoConfirmarPendente);};
+
 let recuperacaoVerificada=false,recuperacaoAdiada=false;
 async function garantirConfiguracaoRecuperacao(){
  if(recuperacaoVerificada||recuperacaoAdiada)return true;
  loading(true);
  const {data,error}=await invocar('recuperacao-senha',{acao:'status'});
  loading(false);
- if(error){$('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=true;$('config-view').hidden=false;const m=$('config-msg');m.textContent=await erroFuncao(error,'Não foi possível verificar a recuperação de senha. Tente salvar novamente.');m.hidden=false;return false;}
+ if(error){$('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=true;$('senha-view').hidden=true;$('config-view').hidden=false;const m=$('config-msg');m.textContent=await erroFuncao(error,'Não foi possível verificar a recuperação de senha. Tente salvar novamente.');m.hidden=false;return false;}
  if(data?.configurado){recuperacaoVerificada=true;return true;}
- $('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=true;$('config-view').hidden=false;
+ $('login-view').hidden=true;$('portal-view').hidden=true;$('confirm-view').hidden=true;$('senha-view').hidden=true;$('config-view').hidden=false;
  setTimeout(()=>$('cfg-cep').focus(),60);
  return false;
 }
 const maskCEP=v=>{const d=v.replace(/\D/g,'').slice(0,8);return d.replace(/(\d{5})(\d)/,'$1-$2');};
 async function localizarCep(cep,preencher,avisar){const d=cep.replace(/\D/g,'');if(d.length!==8)return;avisar('Consultando CEP…');try{const r=await fetch(`https://viacep.com.br/ws/${d}/json/`);const j=await r.json();if(!r.ok||j.erro){avisar('CEP não encontrado. Digite o endereço manualmente.');return;}preencher(j);avisar('Endereço localizado pelo CEP. Confira e complete o número.');}catch{avisar('Não foi possível consultar o CEP. Digite o endereço manualmente.');}}
-$('cfg-cep').addEventListener('input',e=>{e.target.value=maskCEP(e.target.value);if(e.target.value.replace(/\D/g,'').length===8)localizarCep(e.target.value,j=>{$('cfg-logradouro').value=j.logradouro||'';$('cfg-bairro').value=j.bairro||'';$('cfg-cidade').value=j.localidade||'';$('cfg-uf').value=j.uf||'';$('cfg-numero').focus();},t=>$('cfg-cep-msg').textContent=t);});
+$('cfg-cep').addEventListener('input',e=>{e.target.value=maskCEP(e.target.value);if(e.target.value.replace(/\D/g,'').length===8)localizarCep(e.target.value,j=>{$('cfg-logradouro').value=maiusculas(j.logradouro);$('cfg-bairro').value=maiusculas(j.bairro);$('cfg-cidade').value=maiusculas(j.localidade);$('cfg-uf').value=maiusculas(j.uf);$('cfg-numero').focus();},t=>$('cfg-cep-msg').textContent=t);});
 $('config-form').onsubmit=async e=>{e.preventDefault();const m=$('config-msg');m.hidden=true;
- const endereco={logradouro:$('cfg-logradouro').value.trim(),numero:$('cfg-numero').value.trim(),bairro:$('cfg-bairro').value.trim(),cidade:$('cfg-cidade').value.trim(),uf:$('cfg-uf').value.trim().toUpperCase()},pergunta=$('cfg-pergunta').value.trim(),resposta=$('cfg-resposta').value.trim();
+ const endereco={logradouro:maiusculas($('cfg-logradouro').value),numero:maiusculas($('cfg-numero').value),bairro:maiusculas($('cfg-bairro').value),cidade:maiusculas($('cfg-cidade').value),uf:maiusculas($('cfg-uf').value)},pergunta=maiusculas($('cfg-pergunta').value),resposta=maiusculas($('cfg-resposta').value);
  if(endereco.logradouro.length<3){m.textContent='Escreva o logradouro onde você mora.';m.hidden=false;return;}
  if(!endereco.numero){m.textContent='Escreva o número do endereço onde você mora.';m.hidden=false;return;}
  if(endereco.bairro.length<2){m.textContent='Escreva o bairro onde você mora.';m.hidden=false;return;}
@@ -145,26 +211,27 @@ $('config-form').onsubmit=async e=>{e.preventDefault();const m=$('config-msg');m
  if(!/^[A-Z]{2}$/.test(endereco.uf)){m.textContent='Escreva a UF onde você mora, com 2 letras.';m.hidden=false;return;}
  if(pergunta.length<8){m.textContent='Escreva uma pergunta curta de recuperação.';m.hidden=false;return;}
  if(resposta.length<2){m.textContent='Escreva a resposta da sua pergunta.';m.hidden=false;return;}
- if(resposta!==$('cfg-resposta2').value.trim()){m.textContent='A confirmação está diferente da resposta.';m.hidden=false;return;}
+ if(resposta!==maiusculas($('cfg-resposta2').value)){m.textContent='A confirmação está diferente da resposta.';m.hidden=false;return;}
  $('config-submit').disabled=true;loading(true);
  const {data,error}=await invocar('recuperacao-senha',{acao:'configurar',endereco,pergunta,resposta});
  loading(false);$('config-submit').disabled=false;
  if(error||!data?.ok){m.textContent=await erroFuncao(error,'Não foi possível salvar agora. Tente novamente.');m.hidden=false;return;}
- recuperacaoVerificada=true;$('config-view').hidden=true;selecao();};
+ recuperacaoVerificada=true;mensagemSucessoPendente='Recuperação de senha configurada.';$('config-view').hidden=true;selecao();};
 // "Mais tarde": adia só nesta entrada, sem salvar nada. Como o questionário
 // continua não configurado, a tela volta a aparecer no próximo acesso.
 $('config-later').onclick=()=>{recuperacaoAdiada=true;$('config-view').hidden=true;selecao();};
 async function selecao(confirmarSessaoSalva=false){
+ if(!(await garantirTrocaSenha())){selecaoConfirmarPendente=confirmarSessaoSalva;return;}
  if(!(await garantirConfiguracaoRecuperacao()))return;
  loading(true);
  const {data:vinculos,error}=await invocar('meus-vinculos');
  loading(false);
- $('login-view').hidden=true;$('confirm-view').hidden=true;$('portal-view').hidden=false;
- const box=$('selecao'),pm=$('portal-msg');
- if(error){pm.textContent=await erroFuncao(error,'Não foi possível verificar seu acesso. Tente novamente.');pm.hidden=false;return;}
- const nomeUsuario=vinculos?.nome||'';$('ola').textContent=nomeUsuario?`Olá, ${nomeUsuario}`:'Olá';
+ $('login-view').hidden=true;$('confirm-view').hidden=true;$('config-view').hidden=true;$('senha-view').hidden=true;$('portal-view').hidden=false;
+ const box=$('selecao'),pm=$('portal-msg');pm.classList.remove('is-success');if(mensagemSucessoPendente){pm.textContent=mensagemSucessoPendente;pm.classList.add('is-success');pm.hidden=false;mensagemSucessoPendente='';}
+ if(error){pm.classList.remove('is-success');pm.textContent=await erroFuncao(error,'Não foi possível verificar seu acesso. Tente novamente.');pm.hidden=false;return;}
+ const nomeUsuario=vinculos?.nome||'';$('ola').textContent=nomeUsuario?`Olá, ${maiusculas(nomeUsuario)}`:'Olá';
  const data=vinculos?.perfis||[];
- if(!data.length){pm.textContent='Nenhum vínculo ativo de professor/escola. Procure a secretaria para vincular seu usuário.';pm.hidden=false;return;}
+ if(!data.length){pm.classList.remove('is-success');pm.textContent='Nenhum vínculo ativo de professor/escola. Procure a secretaria para vincular seu usuário.';pm.hidden=false;return;}
  const escolaIds=[...new Set(data.map(p=>p.escola_id).filter(Boolean))];
  const nomes={};(vinculos.escolas||[]).forEach(e=>nomes[e.id]=e.nome);
  function portais(perfis,escolaId){
@@ -173,20 +240,20 @@ async function selecao(confirmarSessaoSalva=false){
    // Espera de 10s só no auth: aguarda quase tudo antes de gerar o código
    // de uso único, pra ele nascer fresco e o total ficar perto dos 10s.
    const esperaAntesMs=8500-(Date.now()-inicioTransicao);if(esperaAntesMs>0)await new Promise(r=>setTimeout(r,esperaAntesMs));
-   if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await invocar('handoff-sessao',{acao:'criar',sistema:s,escola_id:escolaId});if(error||!data?.codigo){loading(false);$('confirm-view').hidden=true;$('portal-view').hidden=false;pm.textContent=await erroFuncao(error,`Não foi possível abrir o ${nomeExibido(s)}. Confira seu vínculo com a escola e tente novamente.`);pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
+   if(['SIDED','SIREDE+','SIGEIA Avaliações'].includes(s)){if(s==='SIDED')u.pathname='/professor_dashboard.html';const {data,error}=await invocar('handoff-sessao',{acao:'criar',sistema:s,escola_id:escolaId});if(error||!data?.codigo){loading(false);$('confirm-view').hidden=true;$('portal-view').hidden=false;pm.classList.remove('is-success');pm.textContent=await erroFuncao(error,`Não foi possível abrir o ${nomeExibido(s)}. Confira seu vínculo com a escola e tente novamente.`);pm.hidden=false;return;}u.searchParams.set('handoff',data.codigo);}
    const restanteMs=10000-(Date.now()-inicioTransicao);if(restanteMs>0)await new Promise(r=>setTimeout(r,restanteMs));
    location.href=u.toString();};
   if(sentSistema&&ops.includes(sentSistema)){
    if(confirmarSessaoSalva&&!renovarSessao){cpfMascaradoAtual(vinculos).then(m=>mostrarConfirmacao(nomeUsuario,m,()=>entrar(sentSistema)));return;}
    entrar(sentSistema);return;
   }
-  if(sentSistema){pm.textContent=`Seu acesso não inclui o ${nomeExibido(sentSistema)}. Selecione um portal disponível.`;pm.hidden=false;}
+  if(sentSistema){pm.classList.remove('is-success');pm.textContent=`Seu acesso não inclui o ${nomeExibido(sentSistema)}. Selecione um portal disponível.`;pm.hidden=false;}
   if(ops.length===1){entrar(ops[0]);return;}
   box.innerHTML=ops.map(s=>`<button type="button" class="portal-option" data-s="${s}"><img class="portal-logo" src="${LOGOS[s]}" alt="Logo ${nomeExibido(s)}" loading="lazy" onerror="this.outerHTML='<span class=\'portal-logo portal-logo-fallback\' aria-hidden=\'true\'>${s.charAt(0)}</span>'"><span class="portal-text"><strong>${nomeExibido(s)}</strong><span>${DESC[s]||''}</span></span></button>`).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>entrar(b.dataset.s));
  }
  if(escolaIds.length>1){
-  box.innerHTML='<h2 class="selection-title">Selecione a escola</h2>'+escolaIds.map(id=>`<button type="button" class="portal-option" data-e="${id}"><strong>${nomes[id]||'Escola'}</strong></button>`).join('');
+  box.innerHTML='<h2 class="selection-title">Selecione a escola</h2>'+escolaIds.map(id=>`<button type="button" class="portal-option" data-e="${escHtml(id)}"><strong>${escHtml(maiusculas(nomes[id])||'ESCOLA')}</strong></button>`).join('');
   box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>portais(data.filter(p=>p.escola_id===b.dataset.e||!p.escola_id),b.dataset.e));
  } else portais(data,escolaIds[0]||null);
 }
@@ -196,12 +263,12 @@ $('f').onsubmit=async e=>{e.preventDefault();if(etapa===1){avancar();return;}sho
  $('submit').disabled=true;$('spinner').hidden=false;loading(true);
  const {data:res,error:errRes}=await supabase.functions.invoke('resolver-cpf',{body:{cpf,senha:$('pw').value}});
  if(errRes||!res?.email){loading(false);$('submit').disabled=false;$('spinner').hidden=true;let msg='CPF ou senha incorretos.';try{const b=await errRes?.context?.json();if(b?.retry_after_seconds)msg=`Muitas tentativas. Aguarde ${b.retry_after_seconds} segundos e tente novamente.`;}catch{}showMsg(msg);return;}
- const {error}=await supabase.auth.signInWithPassword({email:res.email,password:$('pw').value});
+ const {data:loginData,error}=await supabase.auth.signInWithPassword({email:res.email,password:$('pw').value});
  $('submit').disabled=false;$('spinner').hidden=true;
  if(error){loading(false);showMsg('CPF ou senha incorretos.');return;}
- marcarInicioSessao();salvarCpfMascarado(cpf);selecao();};
+ marcarInicioSessao();salvarCpfMascarado(cpf);limparTrocaAdiada(loginData?.user?.id);trocaSenhaVerificada=false;selecao();};
 $('forgot').onclick=()=>{const cpf=$('id').value.replace(/\D/g,'');location.href='./recuperacao.html'+(cpf.length===11?`?cpf=${cpf}`:'');};
-$('logout').onclick=async()=>{loading(true);try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});location.href='./index.html';};
+$('logout').onclick=async()=>{loading(true);limparTrocaAdiada();try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});location.href='./index.html';};
 (async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))selecao(true);else{loading(false);if(session)showMsg('Sua sessão expirou após 24 horas. Entre novamente.');}})();
 </script><script src="/legal.js" defer></script>
 </body></html>
