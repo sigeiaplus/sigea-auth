@@ -18,7 +18,7 @@
 
   --color-text: #14213a;
   --color-text-muted: #5b6577;
-  --color-text-subtle: #8893a4;
+  --color-text-subtle: #5f6b7d;
 
   --color-error: #b3261e;
   --color-error-bg: #fdecea;
@@ -615,15 +615,15 @@ button:focus,button:active,a:focus,a:active{box-shadow:none!important}
 @media(max-width:420px){.auth-card{box-shadow:none}.portal-option{padding:15px}}
 
 /* Superfícies sólidas e movimento fluido (sem transparência, sem sombra azul) */
-.auth-card,.modal,.loading-overlay,.loading-box,.portal-option,.field input,.btn-primary,.btn-google,.btn-link,.icon-button{background-color:#fff}
+.auth-card,.modal,.loading-overlay,.loading-box,.portal-option,.field input,.btn-primary,.btn-link,.icon-button{background-color:#fff}
 body,.auth-shell,.loading-overlay{background-color:#f3f6fb}
 .btn-primary{background-color:var(--color-primary)}
 .btn-primary:hover:not(:disabled){background-color:var(--color-primary-hover)}
 .portal-option{animation:portal-in 420ms cubic-bezier(.22,1,.36,1) both;transition:transform 220ms cubic-bezier(.22,1,.36,1),border-color 220ms ease,background-color 220ms ease}
 .portal-option:nth-child(2){animation-delay:45ms}.portal-option:nth-child(3){animation-delay:90ms}.portal-option:nth-child(4){animation-delay:135ms}.portal-option:nth-child(5){animation-delay:180ms}
 .portal-option:hover{transform:translateY(-2px)}
-.portal-option:active,.btn-primary:active:not(:disabled),.btn-google:active{transform:translateY(1px) scale(.995)}
-.btn-primary,.btn-google,.btn-link,.icon-button,.field input{transition:transform 180ms cubic-bezier(.22,1,.36,1),background-color 180ms ease,border-color 180ms ease,color 180ms ease}
+.portal-option:active,.btn-primary:active:not(:disabled){transform:translateY(1px) scale(.995)}
+.btn-primary,.btn-link,.icon-button,.field input{transition:transform 180ms cubic-bezier(.22,1,.36,1),background-color 180ms ease,border-color 180ms ease,color 180ms ease}
 .loading-box{animation:card-in 320ms cubic-bezier(.22,1,.36,1) both}
 @keyframes portal-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -643,7 +643,7 @@ body,.auth-shell,.loading-overlay{background-color:#f3f6fb}
 .auth-steps li.active{color:var(--color-primary);border-bottom-color:var(--color-primary)}
 .auth-steps li.active span{background:var(--color-primary);color:#fff;transform:scale(1.08)}
 .auth-steps li.done{color:#1e6b3e;border-bottom-color:#12A437}
-.auth-steps li.done span{background:#12A437;color:#fff}
+.auth-steps li.done span{background:#0E7A2A;color:#fff}
 .auth-step{display:flex;flex-direction:column;gap:18px;animation:step-in 340ms cubic-bezier(.22,1,.36,1) both}
 .auth-step[hidden]{display:none!important}
 @keyframes step-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
@@ -658,6 +658,7 @@ body,.auth-shell,.loading-overlay{background-color:#f3f6fb}
 .btn-primary{box-shadow:none}
 .field input:focus,.field input[aria-invalid="true"]:focus{box-shadow:none}
 @media(prefers-reduced-motion:reduce){.auth-step{animation:none}.auth-steps li,.auth-steps li span{transition:none}}
+.auth-privacy{margin:16px 0 0;font-size:12.5px;line-height:1.55;color:var(--color-text-muted);text-align:center}.auth-privacy a{color:var(--color-primary);font-weight:600}.auth-privacy-left{text-align:left;margin:0 0 14px}
 .sent-banner{background:#eef4ff;border:1px solid #c7d7f5;color:#0C326F;border-radius:12px;padding:12px 14px;font-weight:700;text-align:center;margin:0 0 14px}
 
 /* Confirmação de sessão salva com origem definida (?sent=) */

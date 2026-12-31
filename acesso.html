@@ -28,7 +28,7 @@
 <button id="submit" class="btn-primary" type="submit"><span>ENTRAR</span><span id="spinner" class="btn-spinner" hidden></span></button>
 <div class="form-links"><button type="button" id="forgot" class="link-button">Esqueci minha senha</button></div>
 <p id="forgot-msg" class="forgot-notice" hidden>Entre em contato com a secretaria escolar para redefinir a sua senha</p></div>
-</form></div>
+</form><p class="auth-privacy">Ao entrar, seus dados são usados só para confirmar seu acesso e abrir os sistemas da sua escola, que é responsável pelos dados. Veja os <a href="/termos.html">Termos de Serviço e Uso</a> e a <a href="/coleta-de-dados.html">Declaração de Coleta de Dados</a>.</p></div>
 <div id="senha-view" hidden>
 <h1 class="auth-title">Troque sua senha</h1>
 <p class="auth-subtitle">Você entrou com uma senha temporária. Crie uma nova senha agora. Se preferir, deixe para depois: lembramos no próximo acesso.</p>
@@ -50,7 +50,7 @@
 <div id="config-view" hidden>
 <h1 class="auth-title">Recuperação de senha</h1>
 <p class="auth-subtitle">Primeiro acesso: configure as respostas para recuperar sua senha se esquecer. Você vai escrever as mesmas respostas, sem opções. Se preferir, deixe para depois: lembramos no próximo acesso.</p>
-<form id="config-form" class="auth-form" novalidate autocomplete="off">
+<form id="config-form" class="auth-form" novalidate autocomplete="off"><p class="auth-privacy auth-privacy-left">Suas respostas (endereço e pergunta) ficam guardadas só como código embaralhado (hash), nunca em texto aberto. Ao completar o CEP, só o CEP é consultado no ViaCEP para preencher logradouro, bairro, cidade e UF.</p>
 <div class="field"><label for="cfg-cep">CEP onde você mora</label><input id="cfg-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off" data-lpignore="true" data-1p-ignore><p class="auth-hint" id="cfg-cep-msg" style="text-align:left">Ao completar o CEP, logradouro, bairro, cidade e UF são preenchidos. Confira e complete o número.</p></div>
 <div class="field"><label for="cfg-logradouro">Logradouro</label><input id="cfg-logradouro" class="maiusculas" placeholder="Rua, avenida…" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
 <div class="field"><label for="cfg-numero">Número</label><input id="cfg-numero" class="maiusculas" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
@@ -79,7 +79,7 @@
 </div>
 </section><p class="auth-footer">SIGEIA+ · Sistema de Gestão Educacional de Integração Administrativa</p></main>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm";
 const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU",{auth:{persistSession:true,storage:window.localStorage,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 const SESSAO_MAX_MS=24*60*60*1000,SESSAO_INICIO_KEY='sigeia_sessao_inicio',CPF_MASCARADO_KEY='sigeia_cpf_mascarado';
@@ -267,7 +267,7 @@ $('f').onsubmit=async e=>{e.preventDefault();if(etapa===1){avancar();return;}sho
  $('submit').disabled=false;$('spinner').hidden=true;
  if(error){loading(false);showMsg('CPF ou senha incorretos.');return;}
  marcarInicioSessao();salvarCpfMascarado(cpf);limparTrocaAdiada(loginData?.user?.id);trocaSenhaVerificada=false;selecao();};
-$('forgot').onclick=()=>{const cpf=$('id').value.replace(/\D/g,'');location.href='./recuperacao.html'+(cpf.length===11?`?cpf=${cpf}`:'');};
+$('forgot').onclick=()=>{const cpf=$('id').value.replace(/\D/g,'');try{if(cpf.length===11)sessionStorage.setItem('sigeia_recuperacao_cpf',cpf);else sessionStorage.removeItem('sigeia_recuperacao_cpf');}catch{}location.href='./recuperacao.html';};
 $('logout').onclick=async()=>{loading(true);limparTrocaAdiada();try{localStorage.removeItem(SESSAO_INICIO_KEY);localStorage.removeItem(CPF_MASCARADO_KEY);}catch{}await supabase.auth.signOut({scope:'local'});location.href='./index.html';};
 (async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))selecao(true);else{loading(false);if(session)showMsg('Sua sessão expirou após 24 horas. Entre novamente.');}})();
 </script><script src="/legal.js" defer></script>

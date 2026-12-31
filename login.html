@@ -1,38 +1,30 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Entrar · SIGEIA+</title><link rel="stylesheet" href="./style.css"><link rel="icon" href="/favicon.ico?v=azul-verde-20261229" sizes="48x48">
+<title>Entrar · SIGEIA+</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico?v=azul-verde-20261229" sizes="48x48">
 <link rel="icon" type="image/png" href="/favicon-48.png?v=azul-verde-20261229" sizes="48x48">
 <link rel="icon" type="image/png" href="/favicon.png?v=azul-verde-20261229" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=azul-verde-20261229" sizes="180x180">
 </head>
-<body><main class="auth-shell"><section class="auth-card">
-<div class="brand"><img class="brand-mark" src="./logo.png?v=azul-verde-20261229" alt="SIGEIA+" width="44" height="44"><span class="brand-name">SIGEIA-AUTH</span></div>
-<h1 class="auth-title">Entrar no SIGEIA+</h1>
-<p class="auth-subtitle">Informe seu e-mail para receber o link ou código de acesso.</p>
-<form id="f" class="auth-form"><div class="field"><label for="email">E-mail</label>
-<input id="email" type="email" required autocomplete="email"></div>
-<button id="btn" type="submit">Enviar Magic Link</button>
-<p id="msg" role="alert"></p></form>
-<form id="otp" class="auth-form"><div class="field"><label for="code">Código recebido</label>
-<input id="code" inputmode="numeric" autocomplete="one-time-code"></div>
-<button type="submit">Entrar com código</button></form>
-<p>Sua conta ainda não possui um e-mail cadastrado? Informe seu e-mail para ativar seu acesso com o código individual da secretaria.</p>
-<button id="logout" type="button">Sair</button>
-</section></main>
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const supabase=createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU");
-const msg=document.getElementById('msg');
-document.getElementById('f').onsubmit=async e=>{e.preventDefault();
- const email=document.getElementById('email').value.trim();
- const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
- msg.textContent=error?error.message:'Link/código enviado. Confira seu e-mail.';};
-document.getElementById('otp').onsubmit=async e=>{e.preventDefault();
- const email=document.getElementById('email').value.trim();
- const token=document.getElementById('code').value.trim();
- const {error}=await supabase.auth.verifyOtp({email,token,type:'email'});
- msg.textContent=error?error.message:'Sessão iniciada.';};
-document.getElementById('logout').onclick=async()=>{await supabase.auth.signOut({scope:'local'});location.replace('./index.html');};
-supabase.auth.onAuthStateChange((_e,s)=>{if(s)msg.textContent='Sessão ativa: '+s.user.email;});
-</script><script src="/legal.js" defer></script>
-</body></html>
+<body>
+<main style="font-family:Arial,Helvetica,sans-serif;color:#14213a;text-align:center;padding:48px 20px">
+<p>O acesso mudou. O login oficial é por CPF e senha.</p>
+<p><a href="./acesso.html" style="color:#0C326F;font-weight:700">Ir para o login oficial</a></p>
+</main>
+<script>
+// Endereco antigo de login (e-mail/link/codigo) aposentado: segue direto
+// para o fluxo oficial por CPF. So o destino (sent) e preservado; nenhum
+// outro parametro (token, codigo, e-mail) e levado adiante.
+(function () {
+  var sent = new URLSearchParams(location.search).get('sent');
+  var permitidos = ['sirede', 'sided', 'sialuno', 'avaliacoes'];
+  var destino = './acesso.html' + (permitidos.indexOf(sent) >= 0 ? '?sent=' + encodeURIComponent(sent) : '');
+  location.replace(destino);
+})();
+</script>
+</body>
+</html>

@@ -8,10 +8,6 @@
           "value": "nosniff"
         },
         {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
           "key": "X-Frame-Options",
           "value": "SAMEORIGIN"
         },
@@ -26,6 +22,14 @@
         {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://sigeiaplus.vercel.app; connect-src 'self' https://biocjxggjjfeqmpuysik.supabase.co wss://biocjxggjjfeqmpuysik.supabase.co https://viacep.com.br https://sirede.vercel.app https://sidege.vercel.app https://sialuno.vercel.app https://sigeiavaliacoes.vercel.app; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
         }
       ]
     }

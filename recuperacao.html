@@ -34,7 +34,7 @@
       </form>
 
       <form id="etapa-questionario" class="auth-form" novalidate autocomplete="off" hidden>
-        <p class="auth-hint">Responda escrevendo, do mesmo jeito que você configurou no primeiro acesso. Errar 2 vezes bloqueia o login por 30 minutos.</p>
+        <p class="auth-hint">Responda escrevendo, do mesmo jeito que você configurou no primeiro acesso. Errar 2 vezes bloqueia o login por 30 minutos.</p><p class="auth-privacy auth-privacy-left">Suas respostas (endereço e pergunta) ficam guardadas só como código embaralhado (hash), nunca em texto aberto. Ao completar o CEP, só o CEP é consultado no ViaCEP para preencher logradouro, bairro, cidade e UF.</p>
         <div id="campos-questionario"></div>
         <button type="submit" id="btn-confirmar" class="btn-primary"><span>CONFIRMAR RESPOSTAS</span></button>
       </form>
@@ -65,7 +65,7 @@
     <p class="auth-footer">SIGEIA+ · Sistema de Gestão Educacional de Integração Administrativa</p>
   </main>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm";
 const supabase = createClient("https://biocjxggjjfeqmpuysik.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU",{auth:{persistSession:true,storage:window.localStorage,autoRefreshToken:true,detectSessionInUrl:false}});
 const $ = id => document.getElementById(id);
 const loading = v => { $('loading').hidden = !v; };
@@ -76,8 +76,19 @@ const maskCPF = v => { const d=digitos(v).slice(0,11); return d.replace(/(\d{3})
 const maskData = v => { const d=digitos(v).slice(0,8); return d.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})(\d)/,'$1/$2'); };
 $('cpf').addEventListener('input',e=>e.target.value=maskCPF(e.target.value));
 $('nascimento').addEventListener('input',e=>e.target.value=maskData(e.target.value));
-const cpfParam = new URLSearchParams(location.search).get('cpf');
-if (cpfParam) $('cpf').value = maskCPF(cpfParam);
+// CPF nunca fica na URL: vem da tela de login pela sessao do navegador.
+// Link antigo com ?cpf= e limpo da barra de endereco e do historico.
+const paramsRecuperacao = new URLSearchParams(location.search);
+const cpfParam = paramsRecuperacao.get('cpf');
+if (cpfParam) {
+  paramsRecuperacao.delete('cpf');
+  const resto = paramsRecuperacao.toString();
+  history.replaceState(null, '', location.pathname + (resto ? '?' + resto : ''));
+}
+let cpfGuardado = '';
+try { cpfGuardado = sessionStorage.getItem('sigeia_recuperacao_cpf') || ''; sessionStorage.removeItem('sigeia_recuperacao_cpf'); } catch {}
+const cpfInicial = digitos(cpfGuardado).length === 11 ? cpfGuardado : cpfParam;
+if (cpfInicial) $('cpf').value = maskCPF(cpfInicial);
 async function invocar(body){
   try{
     const {data,error} = await supabase.functions.invoke('recuperacao-senha',{body});

@@ -1,5 +1,5 @@
 // SIGEA-AUTH — Supabase Auth (substitui Firebase; interface preservada).
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm";
 const supabase = createClient(
   "https://biocjxggjjfeqmpuysik.supabase.co",
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpb2NqeGdnampmZXFtcHV5c2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODUwOTQsImV4cCI6MjA4OTc2MTA5NH0.3bL3dKqiWGoHROE6vSzf-7Orp0GLcLpn4mHtUSwC0dU",
@@ -59,8 +59,23 @@ $('login-form')?.addEventListener('submit',async e=>{
   location.href='./acesso.html'+location.search;
 });
 
-$('forgot-password-link')?.addEventListener('click',e=>{e.preventDefault();const cpf=cpfDigitos($('login-identifier').value);location.href='./recuperacao.html'+(cpf.length===11?`?cpf=${cpf}`:'');});
-$('forgot-close')?.addEventListener('click',()=>$('forgot-modal').hidden=true);
-$('forgot-back-to-login')?.addEventListener('click',()=>$('forgot-modal').hidden=true);
+$('forgot-password-link')?.addEventListener('click',e=>{e.preventDefault();const cpf=cpfDigitos($('login-identifier').value);try{if(cpf.length===11)sessionStorage.setItem('sigeia_recuperacao_cpf',cpf);else sessionStorage.removeItem('sigeia_recuperacao_cpf');}catch{}location.href='./recuperacao.html';});
+// Modal: Esc fecha, Tab fica preso dentro e o foco volta para quem abriu.
+let focoAntesDoModal=null;
+function fecharModalRecuperacao(){const m=$('forgot-modal');if(!m||m.hidden)return;m.hidden=true;if(focoAntesDoModal&&document.contains(focoAntesDoModal))focoAntesDoModal.focus();focoAntesDoModal=null;}
+function vigiarModalRecuperacao(){const m=$('forgot-modal');if(!m)return;new MutationObserver(()=>{if(!m.hidden){if(!focoAntesDoModal)focoAntesDoModal=document.activeElement;const alvo=m.querySelector('button,a[href],input,[tabindex]');setTimeout(()=>alvo?.focus(),30);}}).observe(m,{attributes:true,attributeFilter:['hidden']});}
+vigiarModalRecuperacao();
+document.addEventListener('keydown',e=>{const m=$('forgot-modal');if(!m||m.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();fecharModalRecuperacao();return;}
+  if(e.key!=='Tab')return;
+  const focaveis=[...m.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+  if(!focaveis.length){e.preventDefault();return;}
+  const primeiro=focaveis[0],ultimo=focaveis[focaveis.length-1];
+  if(e.shiftKey&&document.activeElement===primeiro){e.preventDefault();ultimo.focus();}
+  else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primeiro.focus();}
+  else if(!m.contains(document.activeElement)){e.preventDefault();primeiro.focus();}
+});
+$('forgot-close')?.addEventListener('click',fecharModalRecuperacao);
+$('forgot-back-to-login')?.addEventListener('click',fecharModalRecuperacao);
 (async()=>{const {data:{session}}=await supabase.auth.getSession();if(session&&await sessaoDentroDoPrazo(session))location.href='./acesso.html'+location.search;})();
 export { supabase };
